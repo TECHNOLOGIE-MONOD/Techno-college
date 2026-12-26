@@ -45,3 +45,5 @@ footer{background:#102b40;color:#d8e6e9;padding-block:26px}.foot{display:flex;ju
 .access-status{color:var(--muted);font-size:.94rem;min-height:1.5em;margin-top:12px}
 .correction-callout{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px;border:1px solid #83b9b4;border-left:5px solid #11877b}
 .correction-callout h2{margin-bottom:6px}.correction-callout p{margin:0}
+
+.evaluation-group{margin:24px 0}.evaluation-group>h3{margin:0 0 12px;color:var(--ink);font-size:1.2rem}
