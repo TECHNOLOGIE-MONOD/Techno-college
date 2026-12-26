@@ -17,3 +17,7 @@ Pour ajouter une séquence, créer une page HTML sur le modèle de la séquence 
 ## Corrections protégées
 
 La page `corrections-4e-sequence-1.html` permet de déverrouiller les trois corrections à l’aide d’un code distribué par le professeur. Les seuls fichiers déposés dans le dépôt sont chiffrés (AES-256-GCM et PBKDF2-SHA-256) ; aucun PDF professeur en clair ni code d’accès n’est stocké sur le site. Le déchiffrement s’effectue dans le navigateur, via HTTPS. Pour remplacer un corrigé ou changer le code, il faut rechiffrer les fichiers et actualiser leur manifeste.
+
+## Évaluations protégées
+
+La page `evaluations-4e-sequence-1.html` regroupe les trois sujets, le corrigé et la fiche pédagogique de la séquence 1. Les cinq PDF sont chiffrés avec AES-256-GCM et PBKDF2-SHA-256, avec un code et un manifeste indépendants de ceux des corrections d’activités. Aucun PDF ni code en clair ne figure dans les ressources publiées.
