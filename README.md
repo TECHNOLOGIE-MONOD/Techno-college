@@ -13,3 +13,7 @@ Le site est publié avec GitHub Pages et ne nécessite ni serveur dédié ni ét
 - `ressources/4e/sequence-1/` : six documents PDF.
 
 Pour ajouter une séquence, créer une page HTML sur le modèle de la séquence 1, déposer les fichiers dans un dossier de ressources distinct et ajouter un lien depuis la page du niveau. Pour chaque PDF, prévoir un lien de consultation et un lien de téléchargement. Vérifier que les fichiers destinés à une diffusion publique ne contiennent ni données personnelles ni code d'accès à une classe.
+
+## Corrections protégées
+
+La page `corrections-4e-sequence-1.html` permet de déverrouiller les trois corrections à l’aide d’un code distribué par le professeur. Les seuls fichiers déposés dans le dépôt sont chiffrés (AES-256-GCM et PBKDF2-SHA-256) ; aucun PDF professeur en clair ni code d’accès n’est stocké sur le site. Le déchiffrement s’effectue dans le navigateur, via HTTPS. Pour remplacer un corrigé ou changer le code, il faut rechiffrer les fichiers et actualiser leur manifeste.
