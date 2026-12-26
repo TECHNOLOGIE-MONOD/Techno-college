@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kdf": {
-    "salt": "UblAqEU6YmZXVWt+HHRiBg==",
+    "salt": "DMJObvjVyp9N4PCRzCMZ8A==",
     "iterations": 600000
   },
   "documents": [
@@ -10,25 +10,44 @@
       "filename": "correction-activite-1.pdf",
       "title": "Activité 1 — Gaspillage énergétique",
       "pages": "1 page",
-      "nonce": "zFYghXIkWcttE8oN"
+      "nonce": "A5eS/Hgy5TLh1q44",
+      "group": "activites"
     },
     {
       "file": "correction-activite-2.enc",
       "filename": "correction-activite-2.pdf",
       "title": "Activité 2 — Caractéristiques fonctionnelles",
       "pages": "2 pages",
-      "nonce": "w3B9qFmlYbcJ55JA"
+      "nonce": "NJsko5GO2UqxI8jv",
+      "group": "activites"
     },
     {
       "file": "correction-activite-3.enc",
       "filename": "correction-activite-3.pdf",
       "title": "Activité 3 — Simulation et programmation",
       "pages": "2 pages",
-      "nonce": "hhI3nWGqF+xSdsUD"
+      "nonce": "CnHcwdQ/BnnL2Dzq",
+      "group": "activites"
+    },
+    {
+      "file": "corrige-casque-lumos.enc",
+      "filename": "corrige-casque-lumos.pdf",
+      "title": "Corrigé — Casque LUMOS (version professeur)",
+      "group": "corriges",
+      "pages": "3 pages",
+      "nonce": "7PnuvzuH5itBynEQ"
+    },
+    {
+      "file": "fiche-pedagogique-sequence-1.enc",
+      "filename": "fiche-pedagogique-sequence-1.pdf",
+      "title": "Fiche pédagogique — Séquence 1",
+      "group": "enseignant",
+      "pages": "2 pages",
+      "nonce": "wZNh+fjb6EjvgS5Y"
     }
   ],
   "verification": {
-    "nonce": "ri7ISQcMiu+ahLyn",
-    "ciphertext": "gt4sadbfaEFkH0YyXtrMQsP48r2DOWwbbh5tVEubuDfTYd7b"
+    "nonce": "C8NIwAdvaSEkVz0T",
+    "ciphertext": "CVmsIsCegCWntIvtYaUBFvdeoR12B3V+UEa4BV30CoDesrfg"
   }
 }

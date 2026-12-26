@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kdf": {
-    "salt": "GMxhdJMvlTmn/DG7Cz9xKQ==",
+    "salt": "OjeicUlE0Tj8C+HbPygroA==",
     "iterations": 600000
   },
   "documents": [
@@ -11,7 +11,7 @@
       "title": "Évaluation — Casque LUMOS",
       "group": "sujets",
       "pages": "3 pages",
-      "nonce": "seSTp1qEPyjinM6c"
+      "nonce": "sKIDWm07QALRFCUn"
     },
     {
       "file": "evaluation-adaptee-casque-lumos.enc",
@@ -19,7 +19,7 @@
       "title": "Évaluation adaptée — Casque LUMOS",
       "group": "sujets",
       "pages": "2 pages",
-      "nonce": "qXGOWbW0QHdILB3W"
+      "nonce": "iHPXcyjm83q45GU1"
     },
     {
       "file": "evaluation-poubelle-automatique.enc",
@@ -27,27 +27,11 @@
       "title": "Évaluation — Poubelle automatique",
       "group": "sujets",
       "pages": "2 pages",
-      "nonce": "sCY5zqjox3HqPKJ+"
-    },
-    {
-      "file": "corrige-casque-lumos.enc",
-      "filename": "corrige-casque-lumos.pdf",
-      "title": "Corrigé — Casque LUMOS (version professeur)",
-      "group": "corriges",
-      "pages": "3 pages",
-      "nonce": "GfV07XUCgxqCG0M5"
-    },
-    {
-      "file": "fiche-pedagogique-sequence-1.enc",
-      "filename": "fiche-pedagogique-sequence-1.pdf",
-      "title": "Fiche pédagogique — Séquence 1",
-      "group": "enseignant",
-      "pages": "2 pages",
-      "nonce": "2WKCEBR5E1TYeZag"
+      "nonce": "yaCwRJ3DiqW5gWah"
     }
   ],
   "verification": {
-    "nonce": "IMCgMsvpRJbU12u2",
-    "ciphertext": "8altWCGxHCHZUshg3sHM2pi+j45GXeqtIA4VDdPQNtEbYUgqxeq8BD71+bsQl/0C"
+    "nonce": "0me4h8rd/PXyQBzX",
+    "ciphertext": "u8RiCGZpY6H3BJcus3gwf31f4aSdZ+ES3yapXKsIO2C1wlYA8UNEFojNeyZ60SQc"
   }
 }
