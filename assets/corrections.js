@@ -76,6 +76,11 @@ function init() {
         return {doc,blob:new Blob([plain],{type:"application/pdf"})};
       }));
       if (id!==request) return;
+      const groups=new Map();
+      for(const [group,title] of [["activites","Corrections des activités"],["corriges","Correction de l’évaluation"],["enseignant","Documentation pédagogique"]]) {
+        const section=document.createElement("section"); section.className="evaluation-group";
+        const heading=document.createElement("h3"); heading.textContent=title; section.append(heading); list.append(section); groups.set(group,section);
+      }
       for(const {doc,blob} of items) {
         const url=URL.createObjectURL(blob); urls.push(url);
         const card=document.createElement("article"); card.className="document";
@@ -89,7 +94,7 @@ function init() {
         view.className="button secondary"; view.textContent="Consulter ↗"; view.setAttribute("aria-label","Consulter "+doc.title+" (nouvel onglet)");
         const download=document.createElement("a"); download.href=url; download.download=doc.filename;
         download.className="button"; download.textContent="Télécharger ↓"; download.setAttribute("aria-label","Télécharger "+doc.title);
-        actions.append(view,download); card.append(icon,text,actions); list.append(card);
+        actions.append(view,download); card.append(icon,text,actions); (groups.get(doc.group)||list).append(card);
       }
       form.hidden=true; area.hidden=false; status.textContent="Corrections déverrouillées.";
       lock.focus();
