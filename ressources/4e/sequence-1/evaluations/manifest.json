@@ -28,6 +28,22 @@
       "group": "sujets",
       "pages": "2 pages",
       "nonce": "yaCwRJ3DiqW5gWah"
+    },
+    {
+      "file": "corrige-casque-lumos.enc",
+      "filename": "corrige-casque-lumos.pdf",
+      "title": "Corrigé — Casque LUMOS (version professeur)",
+      "group": "corriges",
+      "pages": "3 pages",
+      "nonce": "IikSG9xchQzpbzsZ"
+    },
+    {
+      "file": "fiche-pedagogique-sequence-1.enc",
+      "filename": "fiche-pedagogique-sequence-1.pdf",
+      "title": "Fiche pédagogique — Séquence 1",
+      "group": "enseignant",
+      "pages": "2 pages",
+      "nonce": "elY+DQpfil/G7asq"
     }
   ],
   "verification": {
