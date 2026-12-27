@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "1mrItDOizxxOQs7Jqu7dng==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "evaluation-reseau.enc",
+      "filename": "evaluation-reseau.pdf",
+      "title": "Évaluation — Le réseau informatique (FabLab)",
+      "pages": "2 pages",
+      "group": "sujets",
+      "nonce": "5R4UVfIY++8z3d2t"
+    },
+    {
+      "file": "corrige-evaluation-reseau.enc",
+      "filename": "corrige-evaluation-reseau.pdf",
+      "title": "Corrigé — Évaluation du réseau informatique",
+      "pages": "3 pages",
+      "group": "corriges",
+      "nonce": "qz+D9u0ZL76uHHUL"
+    },
+    {
+      "file": "fiche-pedagogique-sequence-2.enc",
+      "filename": "fiche-pedagogique-sequence-2.pdf",
+      "title": "Fiche pédagogique — Séquence 2",
+      "pages": "3 pages",
+      "group": "enseignant",
+      "nonce": "cpUXM3nW/UeZl5eA"
+    }
+  ],
+  "verification": {
+    "nonce": "YU/D2k1myheeZRoN",
+    "ciphertext": "AjmtILTP59Jw1xu9LFVejrBAEX5zFTiFSGy0I+70wNXRGBc1/FZALOHe5uYDMxCU"
+  }
+}
