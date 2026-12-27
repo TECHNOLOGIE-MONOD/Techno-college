@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "tNXGMuOXIylvd4q38l9TVA==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "correction-activite-1.enc",
+      "filename": "correction-activite-1.pdf",
+      "title": "Activité 1 — Le réseau informatique",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "rI6V1ultDY9cNKy8"
+    },
+    {
+      "file": "correction-activite-2.enc",
+      "filename": "correction-activite-2.pdf",
+      "title": "Activité 2 — Configuration du réseau",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "UG1b7HIC1mBig1M8"
+    }
+  ],
+  "verification": {
+    "nonce": "3k9wP2yCckHMDzP7",
+    "ciphertext": "Ayam9bgglx196Wb47bCFq3uDdYixx8Vl/dXHPFlLiBkercDO"
+  }
+}
