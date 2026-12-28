@@ -77,7 +77,7 @@ function init() {
       }));
       if (id!==request) return;
       const groups=new Map();
-      for(const [group,title] of [["sujets","Sujet d’évaluation"],["corriges","Corrigé professeur"],["bordereaux","Bordereau par compétences"]]) {
+      for(const [group,title] of [["sujets","Sujet d’évaluation"],["corriges","Corrigé professeur"],["bordereaux","Bordereau par compétences"],["enseignant","Documentation pédagogique"]]) {
         const section=document.createElement("section"); section.className="evaluation-group";
         const heading=document.createElement("h3"); heading.textContent=title; section.append(heading); list.append(section); groups.set(group,section);
       }
