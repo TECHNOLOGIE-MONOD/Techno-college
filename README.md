@@ -10,9 +10,11 @@ Le site est publié avec GitHub Pages et ne nécessite ni serveur dédié ni ét
 - `6e.html`, `5e.html`, `4e.html`, `3e.html` : espaces élèves.
 - `4e-sequence-1.html` : éclairage intelligent et sobriété énergétique.
 - `4e-sequence-2.html` : le réseau informatique, avec podcast et fichiers Filius.
+- `4e-sequence-3.html` : aménagement d’un espace de télétravail avec SketchUp 8.
 - `assets/style.css` : styles partagés.
 - `ressources/4e/sequence-1/` : six documents PDF élèves.
 - `ressources/4e/sequence-2/` : cinq PDF élèves, deux simulations Filius et un podcast MP3.
+- `ressources/4e/sequence-3/` : quatre fiches activités, page de garde et grille environnementale.
 
 Pour ajouter une séquence, créer une page HTML sur le modèle de la séquence 1, déposer les fichiers dans un dossier de ressources distinct et ajouter un lien depuis la page du niveau. Pour chaque PDF, prévoir un lien de consultation et un lien de téléchargement. Vérifier que les fichiers destinés à une diffusion publique ne contiennent ni données personnelles ni code d'accès à une classe.
 
@@ -28,3 +30,9 @@ La page `evaluations-4e-sequence-1.html` regroupe les trois sujets de la séquen
 ## Séquence 2 : ressources protégées
 
 Les pages `corrections-4e-sequence-2.html` et `evaluations-4e-sequence-2.html` utilisent les codes respectifs de la séquence 1, avec des sels, nonces et contextes cryptographiques indépendants. Les corrections des activités 1 et 2 sont dans le premier espace. Le sujet d’évaluation, le corrigé et la fiche pédagogique sont dans le second. Aucun PDF professeur en clair ni code d’accès n’est stocké dans le dépôt.
+
+
+## Séquence 3 : corrections protégées
+
+La page `corrections-4e-sequence-3.html` utilise le code des corrections des séquences précédentes, avec un sel, des nonces et un contexte cryptographique indépendants. Les quatre corrigés sont chiffrés ; aucun PDF professeur en clair ni code d'accès n'est déposé dans le dépôt.
+

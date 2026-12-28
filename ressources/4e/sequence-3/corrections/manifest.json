@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "tSiFnU+INiB7YZx4BR9nVQ==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "correction-activite-1.enc",
+      "filename": "correction-activite-1.pdf",
+      "title": "Activité 1 — Imaginer une solution",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "Sj84Wq48CeI/5YsJ"
+    },
+    {
+      "file": "correction-activite-2.enc",
+      "filename": "correction-activite-2.pdf",
+      "title": "Activité 2 — Comparer et choisir",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "tqutkQYebHCOb0GB"
+    },
+    {
+      "file": "correction-activite-3.enc",
+      "filename": "correction-activite-3.pdf",
+      "title": "Activité 3 — Modéliser l’espace de télétravail",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "VLXviYHQTs+MbeuK"
+    },
+    {
+      "file": "correction-activite-4.enc",
+      "filename": "correction-activite-4.pdf",
+      "title": "Activité 4 — Vérifier l’aménagement",
+      "pages": "1 page",
+      "group": "activites",
+      "nonce": "aHnKt5/NFj9ycv/p"
+    }
+  ],
+  "verification": {
+    "nonce": "NZy99M0JCK43ulQD",
+    "ciphertext": "JPY2sl5912niGcNi0WpMl5cJuhMnRyxz25xyGN2PXobohLYc"
+  }
+}
