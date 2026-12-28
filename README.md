@@ -14,7 +14,7 @@ Le site est publié avec GitHub Pages et ne nécessite ni serveur dédié ni ét
 - `assets/style.css` : styles partagés.
 - `ressources/4e/sequence-1/` : six documents PDF élèves.
 - `ressources/4e/sequence-2/` : cinq PDF élèves, deux simulations Filius et un podcast MP3.
-- `ressources/4e/sequence-3/` : quatre fiches activités, page de garde élève actualisée (1 page), grille environnementale et onze modèles SketchUp 8.
+- `ressources/4e/sequence-3/` : quatre fiches activités, quatre fiches de connaissances individuelles, page de garde élève actualisée (1 page), grille environnementale et onze modèles SketchUp 8.
 
 Pour ajouter une séquence, créer une page HTML sur le modèle de la séquence 1, déposer les fichiers dans un dossier de ressources distinct et ajouter un lien depuis la page du niveau. Pour chaque PDF, prévoir un lien de consultation et un lien de téléchargement. Vérifier que les fichiers destinés à une diffusion publique ne contiennent ni données personnelles ni code d'accès à une classe.
 
