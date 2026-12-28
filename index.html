@@ -1,9 +1,85 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Technologie au collège | Techno-Collège</title><meta name="description" content="Cours, activités et projets de technologie pour les élèves de la 6e à la 3e.">
-<link rel="icon" href="assets/logo.jpeg"><link rel="stylesheet" href="assets/style.css"></head>
+<link rel="icon" href="assets/logo.jpeg"><link rel="stylesheet" href="assets/style.css"><style>
+.home-hero .hero-inner{grid-template-columns:1fr;gap:32px}
+.discover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.discover-grid .hero-panel{display:flex;flex-direction:column;min-width:0;max-width:none}
+.discover-grid .hero-link{margin-top:auto;padding-top:18px}
+.discover-grid .chips:empty{display:none}
+@media(max-width:700px){.discover-grid{grid-template-columns:1fr}}
+@media(max-width:540px){.discover-grid{grid-template-columns:1fr;gap:12px}.home-hero .hero-inner{gap:24px}}
+</style></head>
 <body><a class="skip" href="#contenu">Aller au contenu</a>
 <header><div class="wrap head"><a class="brand" href="index.html"><img src="assets/logo.jpeg" alt="" width="53" height="53"><span><strong>TECHNO-COLLÈGE</strong><small>Collège Théodore Monod</small></span></a><nav aria-label="Navigation principale"><a href="index.html" aria-current="page">Accueil</a><a href="6e.html">6e</a><a href="5e.html">5e</a><a href="4e.html">4e</a><a href="3e.html">3e</a></nav></div></header>
-<section class="hero "><div class="wrap hero-inner"><div><span class="eyebrow">Collège Théodore Monod</span><h1>Comprendre, imaginer<br>et <em>créer.</em></h1><p>Explore les objets et systèmes techniques, retrouve tes cours et développe tes compétences en technologie.</p><a class="button " href="#classes" >Choisir ma classe →</a></div><aside class="hero-panel"><span class="topic">À découvrir en 4e</span><h2>Séquence 1</h2><p>L’éclairage intelligent comme mesure de sobriété énergétique</p><div class="chips"><span class="chip">Sobriété énergétique</span><span class="chip">Arduino</span><span class="chip">Tinkercad</span></div><a class="hero-link" href="4e-sequence-1.html">Accéder à la séquence →</a></aside></div></section><main id="contenu" class="wrap"><section id="classes"><div class="section-top"><div><h2>Choisis ta classe</h2><p>Retrouve les ressources de ton niveau.</p></div></div><div class="classes"><a class="class-card" href="6e.html"><span class="level">6<sup>e</sup></span><h3>Technologie en 6e</h3><p>Découvrir les objets techniques et leur fonctionnement.</p><span class="go">Accéder à la classe →</span></a><a class="class-card" href="5e.html"><span class="level">5<sup>e</sup></span><h3>Technologie en 5e</h3><p>Comprendre les matériaux, les usages et les systèmes.</p><span class="go">Accéder à la classe →</span></a><a class="class-card" href="4e.html"><span class="level">4<sup>e</sup></span><h3>Technologie en 4e</h3><p>Étudier les solutions techniques et la programmation.</p><span class="go">Accéder à la classe →</span></a><a class="class-card" href="3e.html"><span class="level">3<sup>e</sup></span><h3>Technologie en 3e</h3><p>Concevoir, programmer et mener des projets techniques.</p><span class="go">Accéder à la classe →</span></a></div></section><div class="two-col"><section class="panel" id="ressources"><h2>Ressources pédagogiques</h2><p>Cours, fiches de connaissances, activités et évaluations sont regroupés par niveau.</p><a class="button secondary" href="#classes" >Voir les classes</a></section><section class="panel" id="projets"><h2>Projets de technologie</h2><p>Observer, concevoir, programmer et tester des solutions techniques.</p><a class="button secondary" href="4e-sequence-1.html" >Découvrir le lampadaire intelligent</a></section></div></main>
+<section class="hero home-hero"><div class="wrap hero-inner"><div><span class="eyebrow">Collège Théodore Monod</span><h1>Comprendre, imaginer<br>et <em>créer.</em></h1><p>Explore les objets et systèmes techniques, retrouve tes cours et développe tes compétences en technologie.</p><a class="button " href="#classes" >Choisir ma classe →</a></div><div class="discover-grid" aria-label="Dernières séquences par niveau">
+<article class="hero-panel" data-discover="5e"><span class="topic">À découvrir en 5e</span><h2>À venir</h2><p>Les séquences seront disponibles prochainement.</p><div class="chips"></div><a class="hero-link" href="5e.html">Voir la classe</a></article>
+<article class="hero-panel" data-discover="4e"><span class="topic">À découvrir en 4e</span><h2>Séquence 3</h2><p>Aménagement d’un espace de télétravail</p><div class="chips"><span class="chip">5 séances + évaluation</span><span class="chip">SketchUp 8</span></div><a class="hero-link" href="4e-sequence-3.html">Accéder à la séquence</a></article>
+<article class="hero-panel" data-discover="3e"><span class="topic">À découvrir en 3e</span><h2>À venir</h2><p>Les séquences seront disponibles prochainement.</p><div class="chips"></div><a class="hero-link" href="3e.html">Voir la classe</a></article>
+</div></div></section><main id="contenu" class="wrap"><section id="classes"><div class="section-top"><div><h2>Choisis ta classe</h2><p>Retrouve les ressources de ton niveau.</p></div></div><div class="classes"><a class="class-card" href="6e.html"><span class="level">6<sup>e</sup></span><h3>Technologie en 6e</h3><p>Découvrir les objets techniques et leur fonctionnement.</p><span class="go">Accéder à la classe →</span></a><a class="class-card" href="5e.html"><span class="level">5<sup>e</sup></span><h3>Technologie en 5e</h3><p>Comprendre les matériaux, les usages et les systèmes.</p><span class="go">Accéder à la classe →</span></a><a class="class-card" href="4e.html"><span class="level">4<sup>e</sup></span><h3>Technologie en 4e</h3><p>Étudier les solutions techniques et la programmation.</p><span class="go">Accéder à la classe →</span></a><a class="class-card" href="3e.html"><span class="level">3<sup>e</sup></span><h3>Technologie en 3e</h3><p>Concevoir, programmer et mener des projets techniques.</p><span class="go">Accéder à la classe →</span></a></div></section><div class="two-col"><section class="panel" id="ressources"><h2>Ressources pédagogiques</h2><p>Cours, fiches de connaissances, activités et évaluations sont regroupés par niveau.</p><a class="button secondary" href="#classes" >Voir les classes</a></section><section class="panel" id="projets"><h2>Projets de technologie</h2><p>Observer, concevoir, programmer et tester des solutions techniques.</p><a class="button secondary" href="4e-sequence-1.html" >Découvrir le lampadaire intelligent</a></section></div></main>
 <footer><div class="wrap foot"><div><strong>TECHNO-COLLÈGE</strong><small>Collège Théodore Monod · Espace pédagogique de technologie</small></div><a href="index.html">Accueil</a></div></footer>
+<script>
+/* La page de chaque niveau est la source de référence.
+   Ajouter les nouvelles séquences à la fin de la liste « Mes séquences ».
+   Les corrections et les évaluations ne sont jamais sélectionnées. */
+(async function () {
+  const clean = text => (text || '').trim().replace(/\s+/g, ' ');
+  const loadPage = async url => {
+    const response = await fetch(url, {cache: 'no-cache'});
+    if (!response.ok) throw new Error('Page indisponible');
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
+  };
+  const setCard = (card, heading, title, chips, href, label) => {
+    card.querySelector('h2').textContent = heading;
+    card.querySelector('p').textContent = title;
+    const container = card.querySelector('.chips');
+    container.replaceChildren(...chips.map(text => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = text;
+      return chip;
+    }));
+    const link = card.querySelector('.hero-link');
+    link.href = href;
+    link.textContent = label;
+  };
+
+  await Promise.allSettled([...document.querySelectorAll('[data-discover]')].map(async card => {
+    const level = card.dataset.discover;
+    const classUrl = new URL(level + '.html', document.baseURI);
+    const page = await loadPage(classUrl);
+    const directory = new URL('.', classUrl);
+    const pattern = new RegExp('^' + level + '-sequence-(\\d+)\\.html$');
+    const seen = new Set();
+    const sequences = [];
+    const scope = page.querySelector('#sequences') || page.querySelector('main') || page;
+    for (const link of scope.querySelectorAll('a[href]')) {
+      const url = new URL(link.getAttribute('href'), classUrl);
+      if (url.origin !== directory.origin || !url.pathname.startsWith(directory.pathname)) continue;
+      const match = url.pathname.slice(directory.pathname.length).match(pattern);
+      if (!match || seen.has(url.pathname)) continue;
+      seen.add(url.pathname);
+      url.hash = '';
+      url.search = '';
+      sequences.push({url, number: Number(match[1]), box: link.closest('.sequence-box, article')});
+    }
+    const latest = sequences.at(-1);
+    if (!latest) {
+      setCard(card, 'À venir', 'Les séquences seront disponibles prochainement.', [], classUrl.href, 'Voir la classe');
+      return;
+    }
+    const heading = 'Séquence ' + latest.number;
+    let title = clean(latest.box?.querySelector('h3')?.textContent);
+    let chips = clean(latest.box?.querySelector('.sequence-tag')?.textContent)
+      .split('·').slice(1).map(clean).filter(Boolean);
+    try {
+      const sequencePage = await loadPage(latest.url);
+      title = clean(sequencePage.querySelector('h1')?.textContent) || title;
+      const meta = Array.from(sequencePage.querySelectorAll('.hero .meta span'), item => clean(item.textContent)).filter(Boolean);
+      if (meta.length) chips = meta.slice(0, 3);
+    } catch { /* Le titre et la durée de la page du niveau restent disponibles. */ }
+    setCard(card, heading, title || 'Découvrir les activités et ressources de la séquence.', chips, latest.url.href, 'Accéder à la séquence');
+  }));
+})();
+</script>
 </body></html>
