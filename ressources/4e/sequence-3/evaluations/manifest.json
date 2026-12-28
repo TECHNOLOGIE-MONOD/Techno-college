@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "6a3+HSddYr+82S2AvFXFtQ==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "sujet-evaluation.enc",
+      "filename": "S3_Evaluation_sommative_4e.pdf",
+      "title": "Évaluation sommative — Un coin de fabrication",
+      "pages": "2 pages",
+      "group": "sujets",
+      "nonce": "2Scj7+WX5LWzvecn"
+    },
+    {
+      "file": "corrige-evaluation.enc",
+      "filename": "S3_Evaluation_sommative_Corrige_Professeur.pdf",
+      "title": "Corrigé professeur et grille de maîtrise",
+      "pages": "2 pages",
+      "group": "corriges",
+      "nonce": "L3awO1duChfBPuVV"
+    },
+    {
+      "file": "bordereau-competences.enc",
+      "filename": "S3_Bordereau_evaluation_competences.pdf",
+      "title": "Bordereau d’évaluation par compétences",
+      "pages": "1 page · 2 bordereaux à découper",
+      "group": "bordereaux",
+      "nonce": "VfFEPRJ8O9HjCiqP"
+    }
+  ],
+  "verification": {
+    "nonce": "lxBJEtqpXnSK4VIc",
+    "ciphertext": "UxI6L3Gluj2mRTRRtIxZYV/604HmTrTEGMLTJ4xo1YYsaF0bd5rMpHoyvG0d+G3U"
+  }
+}

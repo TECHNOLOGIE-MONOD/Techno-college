@@ -39,3 +39,7 @@ La page `corrections-4e-sequence-3.html` utilise le code des corrections des sé
 
 
 Les modèles SketchUp 8 sont dans `ressources/4e/sequence-3/sketchup/`. Les modèles volumineux sont compressés en paquets gzip et reconstitués dans le navigateur par `assets/sketchup-sequence-3.js`, avec contrôle SHA-256 avant téléchargement du fichier `.skp` d’origine.
+
+## Séquence 3 : évaluations protégées
+
+La page `evaluations-4e-sequence-3.html` regroupe le sujet d’évaluation sommative, le corrigé professeur et le bordereau de compétences. Elle utilise le code des évaluations des séquences précédentes, avec un sel, des nonces et un contexte AES-256-GCM/PBKDF2 indépendants de ceux des corrections. Les trois PDF sont chiffrés ; aucun de ces PDF ni le code d’accès ne figure en clair dans le dépôt.
