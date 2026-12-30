@@ -6,6 +6,30 @@
   },
   "documents": [
     {
+      "file": "evaluation-standard.enc",
+      "filename": "evaluation-standard.pdf",
+      "title": "Évaluation — Chaîne d’énergie et IA",
+      "pages": "2 pages",
+      "group": "sujets",
+      "nonce": "EQwtiJszYthpTWGF"
+    },
+    {
+      "file": "evaluation-ulis.enc",
+      "filename": "evaluation-ulis.pdf",
+      "title": "Évaluation adaptée ULIS — Chaîne d’énergie et IA",
+      "pages": "5 pages",
+      "group": "sujets",
+      "nonce": "BMtXV4ISnY7Ec3hV"
+    },
+    {
+      "file": "evaluation-correction.enc",
+      "filename": "evaluation-correction.pdf",
+      "title": "Corrigé de l’évaluation standard",
+      "pages": "2 pages",
+      "group": "corriges",
+      "nonce": "5L3CluW8PGAE+VKE"
+    },
+    {
       "file": "fiche-pedagogique.enc",
       "filename": "fiche-pedagogique.pdf",
       "title": "Fiche pédagogique – Comment suivre un animal à distance ?",
