@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "gq330Xq8GO8Kqh5VDrYX2w==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "correction-seance-1-a.enc",
+      "filename": "correction-seance-1-a.pdf",
+      "title": "Séance 1 – Activité A : autonomie énergétique",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "dQEOkKHsAif12Sh+"
+    },
+    {
+      "file": "correction-seance-1-b.enc",
+      "filename": "correction-seance-1-b.pdf",
+      "title": "Séance 1 – Activité B : composants et chaîne d’énergie",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "D/bLfHNRFSgcas5S"
+    },
+    {
+      "file": "correction-diagramme-blocs-internes.enc",
+      "filename": "correction-diagramme-blocs-internes.pdf",
+      "title": "Séance 1 – Diagramme des blocs internes",
+      "pages": "1 page",
+      "group": "activites",
+      "nonce": "0CiirqdCgOH2rK5k"
+    },
+    {
+      "file": "correction-seance-2.enc",
+      "filename": "correction-seance-2.pdf",
+      "title": "Séance 2 – Découvrir l’intelligence artificielle",
+      "pages": "3 pages",
+      "group": "activites",
+      "nonce": "g+Pwl/iO1fjpJYZ5"
+    },
+    {
+      "file": "correction-seance-3.enc",
+      "filename": "correction-seance-3.pdf",
+      "title": "Séance 3 – Reconnaissance automatique des oiseaux",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "09jBwSd0p1AeH+Sr"
+    }
+  ],
+  "verification": {
+    "nonce": "+SFrUV5YboQ/PFGk",
+    "ciphertext": "BZuaVCk/qJDGLIESvM3538eiOlAirm9hw9NNOEJWbFnaom7p"
+  }
+}
