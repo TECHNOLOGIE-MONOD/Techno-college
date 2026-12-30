@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "0K8hJlQDXhK1QPUhNiDBRw==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "correction-page-de-garde.enc",
+      "filename": "correction-page-de-garde.pdf",
+      "title": "Situation déclenchante — problématique et hypothèse",
+      "pages": "1 page",
+      "group": "activites",
+      "nonce": "5b8r0ua39HXMD6p2"
+    },
+    {
+      "file": "correction-activite-1.enc",
+      "filename": "correction-activite-1.pdf",
+      "title": "Activité 1 — Besoin, mission et exigences",
+      "pages": "1 page",
+      "group": "activites",
+      "nonce": "n0Qu9VDbkL6kZ7Lt"
+    },
+    {
+      "file": "correction-activite-2.enc",
+      "filename": "correction-activite-2.pdf",
+      "title": "Activité 2 — Diagrammes de contexte, des cas d’utilisation et des exigences",
+      "pages": "2 pages",
+      "group": "activites",
+      "nonce": "4eaUBOt9WOXU2/3O"
+    }
+  ],
+  "verification": {
+    "nonce": "aYM46nP1BY4BPXxR",
+    "ciphertext": "9866Js/ViS52WKugy8EAORpTaq2aopl5Y+PhGyh581jD3qT2"
+  }
+}

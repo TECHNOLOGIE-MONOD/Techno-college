@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "ZXc6EjujKVQBonzy2+pfQw==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "evaluation.enc",
+      "filename": "evaluation.pdf",
+      "title": "Évaluation — Le drone sauveteur HELPER",
+      "pages": "2 pages",
+      "group": "sujets",
+      "nonce": "YUnERimy+W5Ls1IO"
+    },
+    {
+      "file": "correction-evaluation.enc",
+      "filename": "correction-evaluation.pdf",
+      "title": "Correction de l’évaluation — Le drone sauveteur HELPER",
+      "pages": "2 pages",
+      "group": "corriges",
+      "nonce": "xSt0EqUTChoo2MSX"
+    },
+    {
+      "file": "fiche-pedagogique.enc",
+      "filename": "fiche-pedagogique.pdf",
+      "title": "Fiche pédagogique — Projet RoboFoot",
+      "pages": "4 pages",
+      "group": "enseignant",
+      "nonce": "xLyo9kC2rZndlBAI"
+    }
+  ],
+  "verification": {
+    "nonce": "E5uZUuKAM3MQlP9R",
+    "ciphertext": "fNJaHpST8uUHfvQXCDO2RrMsAwTndf3wkyi7mJpwCKasNFpQQcUEsNlJewW5J1cY"
+  }
+}
