@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "zAKNTmrSY/Qhb5j1KyO6LA==",
+    "iterations": 600000
+  },
+  "verification": {
+    "nonce": "I0fhqvxT7jNRy5d0",
+    "ciphertext": "mzQ4p0rWkxsTmXEFtjO22Wr50DurL2Fwjvj83Vl6RntvhlMR7EeEVFhhdviKl3V4"
+  },
+  "documents": [
+    {
+      "file": "evaluation.bin",
+      "nonce": "Avug/5XOSFbMdg2q",
+      "title": "Évaluation par compétences – Les chemins de l’information",
+      "pages": "3 pages",
+      "filename": "Evaluation_Sequence_2_3e.pdf",
+      "group": "sujets"
+    },
+    {
+      "file": "corrige.bin",
+      "nonce": "7r8M+3oOx9RwCvPO",
+      "title": "Corrigé de l’évaluation – Réponses et barème",
+      "pages": "3 pages",
+      "filename": "Correction_Evaluation_Sequence_2_3e.pdf",
+      "group": "corriges"
+    },
+    {
+      "file": "fiche-pedagogique.bin",
+      "nonce": "2N4HqNbPfvmxMu46",
+      "title": "Fiche pédagogique de la séquence 2",
+      "pages": "3 pages",
+      "filename": "Fiche_pedagogique_Sequence_2_3e.pdf",
+      "group": "enseignant"
+    }
+  ]
+}
