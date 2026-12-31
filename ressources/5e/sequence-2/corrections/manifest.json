@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "YwhFRP78p72sLmEr+q5lBQ==",
+    "iterations": 600000
+  },
+  "verification": {
+    "nonce": "tZ4CLXPb/ClFzK9C",
+    "ciphertext": "8Skky+iFV3zU+4qdmRu8y1xyljvguDboYSo/m7H/V33QQE55"
+  },
+  "documents": [
+    {
+      "file": "correction-1.bin",
+      "nonce": "YGXUTTF30cQvyz2x",
+      "title": "Activité 1 – Le poste client",
+      "pages": "2 pages",
+      "filename": "Correction_activite_1_5e.pdf",
+      "group": "activites"
+    },
+    {
+      "file": "correction-2.bin",
+      "nonce": "JAnhqdx/dkqljgc9",
+      "title": "Activité 2 – Les réseaux informatiques",
+      "pages": "2 pages",
+      "filename": "Correction_activite_2_5e.pdf",
+      "group": "activites"
+    },
+    {
+      "file": "correction-3.bin",
+      "nonce": "qWRJ4qn3Hjwffqd5",
+      "title": "Activité 3 – Les supports de mémoire",
+      "pages": "2 pages",
+      "filename": "Correction_activite_3_5e.pdf",
+      "group": "activites"
+    }
+  ]
+}
