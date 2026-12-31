@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "V4bqI3LN1YRd+2E8+aEgxg==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "evaluation.enc",
+      "filename": "evaluation.pdf",
+      "title": "Évaluation — La recherche et le choix des solutions techniques",
+      "pages": "2 pages",
+      "group": "sujets",
+      "mime": "application/pdf",
+      "nonce": "cVo9UijTq1C2Ko8w"
+    },
+    {
+      "file": "corrige-evaluation.enc",
+      "filename": "corrige-evaluation.pdf",
+      "title": "Corrigé de l’évaluation",
+      "pages": "2 pages",
+      "group": "corriges",
+      "mime": "application/pdf",
+      "nonce": "jiHuTH5r46EJAr0q"
+    },
+    {
+      "file": "fiche-pedagogique.enc",
+      "filename": "fiche-pedagogique.pdf",
+      "title": "Fiche pédagogique — Séquence 4",
+      "pages": "4 pages",
+      "group": "enseignant",
+      "mime": "application/pdf",
+      "nonce": "+3AcF0l/iAS3no7r"
+    }
+  ],
+  "verification": {
+    "nonce": "4KtbXdhv7PmgKSeA",
+    "ciphertext": "0D6KKUBo1eN1mAFOpFsHg1ivbb8AjbmqElVGjDz6Z+TCr9jmXXdRGSLZr55l0vp/"
+  }
+}

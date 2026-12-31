@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>RoboFoot : 4 mécanismes de lancement en 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>window.THREE || document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Bauhaus) */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Shared semantic & foundation tokens */
+      --positive: #198038;
+      --on-positive: #ffffff;
+      --warning: #9a7300;
+      --focus: #0055ff;
+      --canvas-bg: #ebe5da;
+      --canvas-grid: #c9c2b6;
+      --part-selected-bg: #d9e6ff;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2rem, 1.5rem + 2.5vw, 3.6rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.85vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Bauhaus Header & Title */
+    .hero-header {
+      border-top: var(--space-sm) solid var(--primary);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      width: fit-content;
+    }
+
+    .kicker--blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .kicker--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 22ch;
+    }
+
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .hero-top-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+    }
+
+    .spec-tile {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .spec-tile--highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .spec-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .spec-tile--highlight .spec-label {
+      color: var(--on-primary-container);
+    }
+
+    .spec-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-caption {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .spec-tile--highlight .spec-caption {
+      color: var(--on-primary-container);
+    }
+
+    /* Section openings */
+    .section-open {
+      --accent: var(--tertiary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .section-open--red { --accent: var(--secondary); }
+    .section-open--yellow { --accent: var(--primary-container); }
+    .section-open--black { --accent: var(--primary); }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .divider {
+      border: 0;
+      border-top: var(--rule-heavy);
+      margin: 0;
+    }
+
+    /* Bauhaus Block */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    /* Mechanism selector tabs */
+    .mech-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .mech-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .mech-tab:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow);
+    }
+
+    .mech-tab:hover .mech-tab-sub,
+    .mech-tab:hover .mech-tab-num {
+      color: var(--on-primary);
+    }
+
+    .mech-tab.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      transform: translate(0, 0);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .mech-tab.is-active:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .mech-tab.is-active:hover .mech-tab-sub,
+    .mech-tab.is-active:hover .mech-tab-num {
+      color: var(--on-primary-container);
+    }
+
+    .mech-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: var(--space-sm);
+    }
+
+    .mech-tab-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+
+    .mech-tab.is-active .mech-tab-num {
+      color: var(--on-primary-container);
+    }
+
+    .mech-tab-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+    }
+
+    .mech-tab-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      line-height: 1.2;
+    }
+
+    .mech-tab-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .mech-tab.is-active .mech-tab-sub {
+      color: var(--on-primary-container);
+    }
+
+    /* Main Asymmetric Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .sim-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .viewport-frame {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--canvas-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #viewport-3d {
+      width: 100%;
+      height: 460px;
+      min-height: 420px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #viewport-3d:active {
+      cursor: grabbing;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      pointer-events: none;
+      max-width: calc(100% - 2rem);
+    }
+
+    .hud-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: var(--border-medium);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-sm);
+      width: fit-content;
+    }
+
+    .hud-tag--blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .hud-tag--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .hud-cam-bar {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      justify-content: flex-end;
+    }
+
+    .cam-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      box-shadow: 2px 2px 0 var(--outline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .cam-btn:hover,
+    .cam-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .cam-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .hud-bottom-bar {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .hud-hint {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--border-medium);
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .hud-part-toast {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border: var(--border-medium);
+      padding: 4px 10px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Controls panel under 3D */
+    .controls-block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-toggle.is-on {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .btn-toggle.is-on:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      border-top: var(--border-medium);
+      padding-top: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .control-readout {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-container-high);
+      padding: 2px 8px;
+      border: 2px solid var(--outline);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container-high);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 24px;
+      background: var(--primary-container);
+      border: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 24px;
+      background: var(--primary-container);
+      border: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    .telemetry-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: var(--space-sm);
+      border-top: var(--border-medium);
+      padding-top: var(--space-md);
+    }
+
+    .telemetry-cell {
+      background: var(--background);
+      border: var(--border-medium);
+      padding: var(--space-sm);
+    }
+
+    .telemetry-cell .spec-label {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .telemetry-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Pedagogical Inspector Column */
+    .inspector-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1.15;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tag-blue {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border: var(--border-medium);
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .tag-yellow {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border: var(--border-medium);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Interactive 3D Nomenclature */
+    .parts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .part-chip {
+      min-height: 40px;
+      padding: 6px 10px;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .part-chip:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .part-chip.is-selected {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .part-detail-box {
+      background: var(--part-selected-bg);
+      border: var(--border-medium);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .part-detail-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .part-detail-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .part-detail-desc {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    /* Energy chain */
+    .energy-chain {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .chain-step {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: stretch;
+      border: var(--border-medium);
+      background: var(--background);
+    }
+
+    .chain-fn {
+      background: var(--surface-container-high);
+      border-right: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+    }
+
+    .chain-fn--convert {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .chain-sol {
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    /* Kinematics & RoboFoot summary */
+    .kinematics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+
+    .kin-item {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm);
+    }
+
+    .kin-item strong {
+      display: block;
+      font-size: 0.9375rem;
+      margin-top: 2px;
+    }
+
+    .pros-cons {
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+    }
+
+    .pros-cons-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: baseline;
+    }
+
+    .badge-pro {
+      background: var(--positive);
+      color: var(--on-positive);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .badge-con {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* Section 2: FAST & Comparison */
+    .fast-wrapper {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .fast-diagram {
+      display: grid;
+      grid-template-columns: minmax(140px, 0.8fr) minmax(150px, 0.9fr) minmax(0, 1.3fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .fast-col {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .fast-col-head {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-xs);
+    }
+
+    .fast-box {
+      border: var(--border-thick);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .fast-box--usage {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .fast-box--ft {
+      background: var(--surface-container-high);
+    }
+
+    .fast-sol-btn {
+      width: 100%;
+      text-align: left;
+      border: var(--border-medium);
+      background: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+    }
+
+    .fast-sol-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .fast-sol-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-thick);
+    }
+
+    /* Comparison Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-thick);
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    tbody tr.is-active-row {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover:not(.is-active-row) {
+      background: var(--surface-container-high);
+    }
+
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .telemetry-note { font-size: 0.85rem; }
+    .grid-in td, .grid-in th { padding: 6px 8px; }
+    .grid-in tbody tr { cursor: default; }
+    .grid-in select { min-height: 36px; width: 100%; min-width: 52px; border: 2px solid var(--outline); background: var(--background); color: var(--on-surface); font-size: 0.95rem; }
+    #gi-just { width: 100%; padding: 10px; border: var(--border-medium); background: var(--background); color: var(--on-surface); font-size: 1rem; }
+    #gi-msg { margin: 0; }
+
+    /* Chart bars (Bauhaus flat bars) */
+    .chart-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--outline);
+      display: inline-block;
+    }
+
+    .swatch-power { background: var(--data-1); }
+    .swatch-prec { background: var(--data-2); }
+    .swatch-compact { background: var(--data-3); }
+
+    .bar-group {
+      display: grid;
+      gap: 6px;
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .bar-group-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+
+    .bar-track-row {
+      display: grid;
+      grid-template-columns: 95px minmax(0, 1fr) 44px;
+      gap: var(--space-sm);
+      align-items: center;
+      font-size: 0.75rem;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: var(--background);
+      border: 2px solid var(--outline);
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .bar-fill--power { background: var(--data-1); }
+    .bar-fill--prec { background: var(--data-2); }
+    .bar-fill--compact { background: var(--data-3); }
+
+    /* Section 3: Quiz */
+    .quiz-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .quiz-score-box {
+      border: var(--border-thick);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .quiz-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .quiz-opt {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-medium);
+      background: var(--background);
+      color: var(--on-surface);
+      text-align: left;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--positive);
+      color: var(--on-positive);
+      font-weight: 700;
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--error);
+      color: var(--on-error);
+      font-weight: 700;
+    }
+
+    .quiz-feedback {
+      border-top: var(--border-medium);
+      padding-top: var(--space-sm);
+      font-size: 0.85rem;
+      color: var(--on-surface);
+      display: none;
+    }
+
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--rule-heavy);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .webgl-fallback {
+      padding: 6.5rem var(--space-xl) var(--space-xl);
+      text-align: left;
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 980px) {
+      .hero-top-row,
+      .workbench,
+      .fast-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .fast-diagram {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      #viewport-3d {
+        height: 360px;
+        min-height: 320px;
+      }
+      .telemetry-row,
+      .kinematics-grid {
+        grid-template-columns: 1fr;
+      }
+      .chain-step {
+        grid-template-columns: 1fr;
+      }
+      .chain-fn {
+        border-right: 0;
+        border-bottom: var(--border-medium);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header class="hero-header">
+      <span class="kicker">Technologie • Cycle 4 (3ème) • Projet RoboFoot</span>
+      <div class="hero-top-row">
+        <h1 class="title">4 mécanismes pour <mark>lancer le ballon</mark></h1>
+        <p class="lede">
+          Animation 3D interactive. Manipulez chaque solution technique, observez la pièce qui agit sur le ballon, son mouvement et les formes d’énergie mises en jeu.
+        </p>
+      </div>
+      <div class="spec-strip">
+        <div class="spec-tile spec-tile--highlight">
+          <span class="spec-label">Mécanismes étudiés</span>
+          <span class="spec-value">4 systèmes</span>
+          <span class="spec-caption">Flipper, vérin, ressort, catapulte</span>
+        </div>
+        <div class="spec-tile">
+          <span class="spec-label">Poids</span>
+          <span class="spec-value">Léger</span>
+          <span class="spec-caption">Poids total du robot inférieur à la limite de sa catégorie</span>
+        </div>
+        <div class="spec-tile">
+          <span class="spec-label">Énergie</span>
+          <span class="spec-value">6 V max</span>
+          <span class="spec-caption">Mécanisme déclenché à distance</span>
+        </div>
+        <div class="spec-tile">
+          <span class="spec-label">Progression élève</span>
+          <span class="spec-value" id="explored-count">1 / 4</span>
+          <span class="spec-caption">Systèmes manipulés en 3D</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1 : ANIMATION 3D -->
+    <section class="section-open" aria-labelledby="sec-sim-title">
+      <span class="kicker kicker--blue">01 • Visualisation et manipulation 3D</span>
+      <h2 class="section-title" id="sec-sim-title">Atelier d’analyse cinématique et structurelle</h2>
+
+      <!-- Sélecteur des 4 mécanismes -->
+      <div class="mech-tabs" role="tablist" aria-label="Choisir un mécanisme">
+        <button type="button" class="mech-tab is-active" id="tab-flipper" role="tab" aria-selected="true" onclick="selectMechanism('flipper')">
+          <span class="mech-tab-top">
+            <span class="mech-tab-num">Système 01</span>
+          </span>
+          <span class="mech-tab-title">Flipper à bras pivotant</span>
+          <span class="mech-tab-sub">Servomoteur 180° + languette de frappe</span>
+        </button>
+
+        <button type="button" class="mech-tab" id="tab-verin" role="tab" aria-selected="false" onclick="selectMechanism('verin')">
+          <span class="mech-tab-top">
+            <span class="mech-tab-num">Système 02</span>
+          </span>
+          <span class="mech-tab-title">Vérin poussoir</span>
+          <span class="mech-tab-sub">Moteur CC + pignon-crémaillère</span>
+        </button>
+
+        <button type="button" class="mech-tab" id="tab-ressort" role="tab" aria-selected="false" onclick="selectMechanism('ressort')">
+          <span class="mech-tab-top">
+            <span class="mech-tab-num">Système 03</span>
+          </span>
+          <span class="mech-tab-title">Ressort à compression</span>
+          <span class="mech-tab-sub">Ressort comprimé + cliquet</span>
+        </button>
+
+        <button type="button" class="mech-tab" id="tab-catapulte" role="tab" aria-selected="false" onclick="selectMechanism('catapulte')">
+          <span class="mech-tab-top">
+            <span class="mech-tab-num">Système 04</span>
+          </span>
+          <span class="mech-tab-title">Catapulte</span>
+          <span class="mech-tab-sub">Bras + godet + contrepoids</span>
+        </button>
+      </div>
+
+      <!-- Banc asymétrique 3D + Inspecteur -->
+      <div class="workbench">
+        <!-- Colonne gauche : Scène 3D + Commandes -->
+        <div class="sim-column">
+          <div class="viewport-frame">
+            <div id="viewport-3d" tabindex="0" aria-label="Scène 3D interactive du mécanisme. Glisser pour tourner, molette pour zoomer."></div>
+
+            <div class="hud-top-left">
+              <span class="hud-tag" id="hud-mech-name">01 • Flipper à bras pivotant</span>
+            </div>
+
+            <div class="hud-cam-bar" role="group" aria-label="Angles de caméra">
+              <button type="button" class="cam-btn is-active" id="cam-iso" onclick="setCameraPreset('iso')">3D Iso</button>
+              <button type="button" class="cam-btn" id="cam-top" onclick="setCameraPreset('top')">Dessus</button>
+              <button type="button" class="cam-btn" id="cam-side" onclick="setCameraPreset('side')">Profil</button>
+              <button type="button" class="cam-btn" id="cam-front" onclick="setCameraPreset('front')">Face</button>
+            </div>
+
+            <div class="hud-bottom-bar">
+              <span class="hud-hint">Glisser : orbiter • Molette : zoomer • Cliquer une pièce : analyser</span>
+              <span class="hud-part-toast" id="hud-selected-part">Pièce active : Bras pivotant</span>
+            </div>
+          </div>
+
+          <div class="controls-block">
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="btn-fire" onclick="triggerShot()">
+                <i data-lucide="play" aria-hidden="true"></i>
+                <span>Déclencher le tir</span>
+              </button>
+              <button type="button" class="btn" id="btn-loop" onclick="toggleAutoLoop()">
+                <i data-lucide="repeat" aria-hidden="true"></i>
+                <span id="btn-loop-text">Boucle continue : OFF</span>
+              </button>
+              <button type="button" class="btn btn-toggle" id="btn-exploded" onclick="toggleExploded()">
+                <i data-lucide="layers" aria-hidden="true"></i>
+                <span>Vue éclatée</span>
+              </button>
+              <button type="button" class="btn btn-toggle is-on" id="btn-vectors" onclick="toggleVectors()">
+                <i data-lucide="move-up-right" aria-hidden="true"></i>
+                <span>Vecteurs mouvement</span>
+              </button>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-cycle">Manipulation manuelle du cycle</label>
+                  <span class="control-readout" id="readout-cycle">0 %</span>
+                </div>
+                <input type="range" id="slider-cycle" min="0" max="100" step="1" value="0" oninput="onCycleSliderInput(this.value)">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-param" id="label-param">Angle de balayage servomoteur</label>
+                  <span class="control-readout" id="readout-param">120 °</span>
+                </div>
+                <input type="range" id="slider-param" min="60" max="180" step="5" value="120" oninput="onParamSliderInput(this.value)">
+              </div>
+            </div>
+
+            <div class="telemetry-row">
+              <div class="telemetry-cell">
+                <span class="spec-label">Phase active</span>
+                <span class="telemetry-val" id="tel-phase">Position repos</span>
+              </div>
+              <div class="telemetry-cell telemetry-note">Cette animation montre le fonctionnement. Elle ne mesure rien : la distance parcourue par le ballon à l’écran n’est pas réelle.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colonne droite : Explications pédagogiques Cycle 4 -->
+        <aside class="inspector-column" aria-label="Fiche technique pédagogique">
+          <div class="panel-card">
+            <h3 class="panel-heading">
+              <span>Nomenclature des pièces</span>
+              <span class="tag-blue" id="badge-actu">Servomoteur 180°</span>
+            </h3>
+            <div class="parts-list" id="parts-list"></div>
+            <div class="part-detail-box" id="part-detail-box">
+              <h4 class="part-detail-title" id="part-detail-title">Bras pivotant (Languette)</h4>
+              <div class="part-detail-meta" id="part-detail-meta">Matériau : PMMA • Liaison pivot</div>
+              <p class="part-detail-desc" id="part-detail-desc"></p>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-heading">
+              <span>Chaîne d’énergie (Cycle 4)</span>
+              <span class="tag-yellow">OST : Énergie</span>
+            </h3>
+            <div class="energy-chain" id="energy-chain"></div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-heading">
+              <span>À observer pour votre fiche</span>
+            </h3>
+            <ol style="margin:0;padding-left:1.3em;display:grid;gap:6px">
+              <li>Quelle pièce agit directement sur le ballon ?</li>
+              <li>Quel est son mouvement : translation ou rotation ?</li>
+              <li>D’où vient l’énergie du tir ? Sous quelle forme est-elle avant, puis après ?</li>
+              <li>Que faut-il faire avant de pouvoir tirer une deuxième fois ?</li>
+              <li>Le mécanisme prend-il beaucoup de place sur le robot ?</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- SECTION 2 : DIAGRAMME FAST & COMPARATEUR -->
+    <section class="section-open section-open--yellow" aria-labelledby="sec-fast-title">
+      <span class="kicker kicker--yellow">02 • Analyse fonctionnelle (FAST)</span>
+      <h2 class="section-title" id="sec-fast-title">Relier les fonctions aux solutions techniques</h2>
+
+      <div class="fast-wrapper">
+        <!-- Diagramme FAST interactif -->
+        <div class="block">
+          <h3 class="panel-heading">
+            <span>Diagramme FAST : « Lancer le ballon »</span>
+            <span class="tag-blue">Cliquer pour charger en 3D</span>
+          </h3>
+          <div class="fast-diagram">
+            <div class="fast-col">
+              <div class="fast-col-head">Fonction d’usage</div>
+              <div class="fast-box fast-box--usage">Permettre à l’utilisateur de participer à un tournoi de RoboFoot</div>
+            </div>
+            <div class="fast-col">
+              <div class="fast-col-head">Fonctions techniques</div>
+              <div class="fast-box fast-box--ft">FT1 : Propulser le ballon vers le but</div>
+              <div class="fast-box fast-box--ft">FT1.1 : Fournir l’énergie au mécanisme</div>
+              <div class="fast-box fast-box--ft">FT1.2 : Guider et transmettre l’effort</div>
+            </div>
+            <div class="fast-col">
+              <div class="fast-col-head">Solutions techniques possibles</div>
+              <button type="button" class="fast-sol-btn is-active" id="fast-flipper" onclick="selectMechanism('flipper')">
+                <span>1. Servomoteur + Flipper pivotant</span>
+                <span>→</span>
+              </button>
+              <button type="button" class="fast-sol-btn" id="fast-verin" onclick="selectMechanism('verin')">
+                <span>2. Moteur CC + Vérin crémaillère</span>
+                <span>→</span>
+              </button>
+              <button type="button" class="fast-sol-btn" id="fast-ressort" onclick="selectMechanism('ressort')">
+                <span>3. Ressort à compression + cliquet</span>
+                <span>→</span>
+              </button>
+              <button type="button" class="fast-sol-btn" id="fast-catapulte" onclick="selectMechanism('catapulte')">
+                <span>4. Bras + godet + contrepoids (Catapulte)</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grille de décision -->
+        <div class="block chart-block">
+          <h3 class="panel-heading"><span>Grille de décision</span></h3>
+          <p>Notez chaque système : 1 = peu satisfaisant, 2 = moyen, 3 = satisfaisant. L’animation ne suffit pas : pour la fabrication, le coût, la fiabilité et la commande à distance, appuyez-vous sur le cahier des charges et sur le vrai robot.</p>
+          <div class="table-scroll"><table class="grid-in">
+              <thead><tr><th scope="col">Critère</th><th scope="col">Flipper</th><th scope="col">Vérin</th><th scope="col">Ressort</th><th scope="col">Catapulte</th></tr></thead>
+              <tbody id="gi-body"></tbody>
+            </table></div>
+          <p id="gi-msg" aria-live="polite"><strong>Notes saisies : 0 / 40</strong></p>
+          <label class="control-label" for="gi-just">Mon choix et ma justification</label>
+          <textarea id="gi-just" rows="4" placeholder="Je retiens… parce que…"></textarea>
+          <p class="spec-caption">Recopiez vos notes et votre justification sur votre fiche : cette page n’enregistre rien.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- SECTION 3 : AUTO-ÉVALUATION BREVET / CYCLE 4 -->
+    <section class="section-open section-open--red" aria-labelledby="sec-quiz-title">
+      <div class="quiz-header-row">
+        <div>
+          <span class="kicker">03 • Validation des acquis Cycle 4</span>
+          <h2 class="section-title" id="sec-quiz-title">Vérifier sa maîtrise pour le Brevet</h2>
+        </div>
+        <div class="action-row">
+          <div class="quiz-score-box" id="quiz-score">Score : 0 / 4</div>
+          <button type="button" class="btn" id="btn-reset-quiz" onclick="resetQuiz(this)">Réinitialiser le quiz</button>
+        </div>
+      </div>
+      <div class="quiz-grid" id="quiz-grid"></div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Sources pédagogiques : Programme de Technologie du Cycle 4 (BO), Séquence 4 — Projet RoboFoot (fiche d’activité et cahier des charges).</span>
+      <span>Animation 3D illustrative (Three.js), sans calcul de forces ni de trajectoires. Collège, classe de 3ème.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DONNÉES PÉDAGOGIQUES (BACKTICKS POUR SÉCURITÉ DES APOSTROPHES)
+    // =========================================================================
+    const MECHANISMS = {
+      flipper: {
+        id: `flipper`,
+        code: `01`,
+        title: `Flipper à bras pivotant`,
+        shortTitle: `Flipper pivotant`,
+        actuatorBadge: `Servomoteur 180°`,
+        paramLabel: `Angle de balayage servomoteur`,
+        paramUnit: `°`,
+        paramMin: 60,
+        paramMax: 180,
+        paramStep: 5,
+        defaultParam: 120,
+        defaultPart: `bras`,
+        energyChain: [
+          { fn: `Alimenter`, sol: `Piles (6 V max)`, convert: false },
+          { fn: `Distribuer`, sol: `Carte Micro:bit + module BitMaker (commande à distance)`, convert: false },
+          { fn: `Convertir`, sol: `Servomoteur`, convert: true },
+          { fn: `Transmettre`, sol: `Axe de rotation + bras (languette)`, convert: false },
+          { fn: `Agir`, sol: `Frapper le ballon et le propulser vers l’avant`, convert: false }
+        ],
+        parts: [
+          {
+            id: `chassis`,
+            name: `Châssis RoboFoot`,
+            material: `PVC expansé ou PMMA 5 mm`,
+            liaison: `Support de référence (bâti)`,
+            desc: `Plaque de base découpée au collège. Elle supporte le coupleur de piles, la carte Micro:bit/BitMaker et fixe les actionneurs.`
+          },
+          {
+            id: `servo`,
+            name: `Servomoteur 180°`,
+            material: `Boîtier ABS + train d’engrenages interne`,
+            liaison: `Encastrement sur châssis`,
+            desc: `Actionneur piloté en position angulaire par le signal PWM de la carte Micro:bit.`
+          },
+          {
+            id: `bras`,
+            name: `Bras pivotant (Languette)`,
+            material: `PVC expansé (Charlyrobot) ou PLA (imprimante 3D)`,
+            liaison: `Liaison pivot sur l’axe du servo`,
+            desc: `Pièce mobile qui balaie la zone frontale du robot pour frapper le ballon. Plus il est long, plus son extrémité se déplace vite.`
+          },
+          {
+            id: `patin`,
+            name: `Patin d’impact & Butées`,
+            material: `Caoutchouc mousse + pions acier/PLA`,
+            liaison: `Encastrement en bout de bras`,
+            desc: `Amortit le choc sur le ballon pour améliorer l’adhérence au contact. Les butées protègent les pignons du servomoteur en fin de course.`
+          }
+        ]
+      },
+      verin: {
+        id: `verin`,
+        code: `02`,
+        title: `Vérin poussoir`,
+        shortTitle: `Vérin poussoir`,
+        actuatorBadge: `Moteur CC + Crémaillère`,
+        paramLabel: `Vitesse moteur CC (max 200 rpm)`,
+        paramUnit: `rpm`,
+        paramMin: 60,
+        paramMax: 200,
+        paramStep: 10,
+        defaultParam: 160,
+        defaultPart: `cremaillere`,
+        energyChain: [
+          { fn: `Alimenter`, sol: `Piles (6 V max)`, convert: false },
+          { fn: `Distribuer`, sol: `Module BitMaker (inversion du sens de rotation)`, convert: false },
+          { fn: `Convertir`, sol: `Moteur`, convert: true },
+          { fn: `Transmettre`, sol: `Pignon-crémaillère + fourreau de guidage`, convert: false },
+          { fn: `Agir`, sol: `Pousser le ballon en ligne droite`, convert: false }
+        ],
+        parts: [
+          {
+            id: `moteur`,
+            name: `Moteur CC + Réducteur`,
+            material: `Carter acier + bobinage cuivre`,
+            liaison: `Encastrement latéral sur châssis`,
+            desc: `Moteur à courant continu 3–6 V (vitesse max 200 rpm). Il fournit le couple nécessaire pour déplacer la tige crémaillère dans les deux sens.`
+          },
+          {
+            id: `pignon`,
+            name: `Pignon denté`,
+            material: `PLA / Nylon imprimé 3D ou laiton`,
+            liaison: `Liaison pivot avec le bâti`,
+            desc: `Roue dentée solidaire de l’axe moteur. Ses dents engrènent avec celles de la crémaillère pour convertir le couple en force linéaire.`
+          },
+          {
+            id: `cremaillere`,
+            name: `Tige crémaillère & Poussoir`,
+            material: `PLA haute densité / PMMA usiné`,
+            liaison: `Liaison glissière`,
+            desc: `Barre rectiligne dentée guidée en translation. Le plateau avant pousse le ballon exactement dans l’axe longitudinal du terrain.`
+          },
+          {
+            id: `fourreau`,
+            name: `Fourreau de guidage`,
+            material: `PMMA transparent ou profilé aluminium`,
+            liaison: `Encastrement sur châssis`,
+            desc: `Guide la crémaillère sans jeu latéral ni rotation (liaison glissière) afin d’éviter tout coincement des dents sous effort.`
+          }
+        ]
+      },
+      ressort: {
+        id: `ressort`,
+        code: `03`,
+        title: `Ressort à compression`,
+        shortTitle: `Ressort compression`,
+        actuatorBadge: `Ressort + Cliquet`,
+        paramLabel: `Course de compression du ressort`,
+        paramUnit: `mm`,
+        paramMin: 20,
+        paramMax: 55,
+        paramStep: 5,
+        defaultParam: 40,
+        defaultPart: `ressort_coil`,
+        energyChain: [
+          { fn: `Alimenter`, sol: `Piles (6 V max) pour l’armement`, convert: false },
+          { fn: `Distribuer`, sol: `Carte Micro:bit + BitMaker (armement puis tir)`, convert: false },
+          { fn: `Convertir`, sol: `Ressort comprimé, puis relâché`, convert: true },
+          { fn: `Transmettre`, sol: `Cliquet de déclenchement + poussoir guidé`, convert: false },
+          { fn: `Agir`, sol: `Percuter le ballon avec une grande vitesse`, convert: false }
+        ],
+        parts: [
+          {
+            id: `tube`,
+            name: `Tube guide & Flasques`,
+            material: `Tube PVC / PMMA + flasques découpées`,
+            liaison: `Encastrement sur châssis`,
+            desc: `Enveloppe cylindrique qui aligne le ressort, la tige de guidage et le piston face au ballon.`
+          },
+          {
+            id: `ressort_coil`,
+            name: `Ressort hélicoïdal`,
+            material: `Acier à ressort (fil Ø 1,2 mm)`,
+            liaison: `Appui plan entre flasque et piston`,
+            desc: `Élément déformable qui emmagasine de l’énergie lors de la compression et la restitue brutalement.`
+          },
+          {
+            id: `piston`,
+            name: `Piston percuteur & Tige`,
+            material: `PLA ou aluminium léger`,
+            liaison: `Liaison glissière dans le tube`,
+            desc: `Pièce guidée en translation qui recule pendant l’armement et frappe le ballon au moment du décrochage.`
+          },
+          {
+            id: `came`,
+            name: `Came & Cliquet de tir`,
+            material: `PVC expansé usiné à la Charlyrobot`,
+            liaison: `Liaison pivot + contact came/ergot`,
+            desc: `Profil excentrique qui comprime progressivement le ressort puis libère soudainement l’ergot du piston.`
+          }
+        ]
+      },
+      catapulte: {
+        id: `catapulte`,
+        code: `04`,
+        title: `Catapulte à contrepoids`,
+        shortTitle: `Catapulte`,
+        actuatorBadge: `Bras + Godet + Contrepoids`,
+        paramLabel: `Angle de lâcher (hauteur de butée)`,
+        paramUnit: `°`,
+        paramMin: 35,
+        paramMax: 65,
+        paramStep: 5,
+        defaultParam: 45,
+        defaultPart: `levier`,
+        energyChain: [
+          { fn: `Alimenter`, sol: `Contrepoids relevé`, convert: false },
+          { fn: `Distribuer`, sol: `Carte Micro:bit + servomoteur de verrouillage`, convert: false },
+          { fn: `Convertir`, sol: `Chute du contrepoids`, convert: true },
+          { fn: `Transmettre`, sol: `Bras + godet, axe de rotation, butée`, convert: false },
+          { fn: `Agir`, sol: `Projeter le ballon en cloche`, convert: false }
+        ],
+        parts: [
+          {
+            id: `bati_cat`,
+            name: `Bâti, axe & Butée`,
+            material: `PMMA / Contreplaqué 5 mm assemblé`,
+            liaison: `Encastrement rigide sur châssis`,
+            desc: `Structure triangulée résistante aux chocs répétés. La butée arrête le bras pour libérer le ballon.`
+          },
+          {
+            id: `levier`,
+            name: `Bras & Godet`,
+            material: `Tige aluminium / PLA allégé`,
+            liaison: `Liaison pivot sur axe horizontal`,
+            desc: `Le bras pivote autour de son axe. Le côté long donne de la vitesse au godet. Le godet maintient le ballon jusqu’à l’arrêt brusque.`
+          },
+          {
+            id: `contrepoids`,
+            name: `Contrepoids`,
+            material: `Masse métallique`,
+            liaison: `Fixé au petit côté du bras`,
+            desc: `Relevé à l’armement, il stocke de l’énergie. En redescendant, il fait basculer le bras.`
+          },
+          {
+            id: `treuil`,
+            name: `Servo de verrouillage`,
+            material: `Servomoteur 180° + crochet PLA`,
+            liaison: `Encastrement arrière`,
+            desc: `Maintient le bras abaissé et le libère sur ordre radio (Bluetooth/Radio Micro:bit) envoyé par le pilote.`
+          }
+        ]
+      }
+    };
+
+    const CRITERIA = [`Efficacité du lancer (puissance)`, `Fiabilité (tirs répétés)`, `Chance de toucher le ballon`, `Compacité et poids`, `Fabrication au collège`, `Coût`, `Commande à distance`, `Sécurité`, `Consommation d’énergie`, `Durabilité et réparabilité`];
+
+
+    // Grille de décision à remplir
+    function renderGridInput() {
+      const body = document.getElementById(`gi-body`);
+      if (!body) return;
+      const names = Object.keys(MECHANISMS).map(function (id) { return MECHANISMS[id].shortTitle; });
+      body.innerHTML = CRITERIA.map(function (c) {
+        return `<tr><td>${c}</td>${names.map(function (n, i) {
+          return `<td><select data-col="${i}" aria-label="${c}, ${n}"><option value="">–</option><option>1</option><option>2</option><option>3</option></select></td>`;
+        }).join(``)}</tr>`;
+      }).join(``) + `<tr class="is-active-row"><td>TOTAL / 30</td>${names.map(function (n, i) { return `<td id="gi-t${i}">0</td>`; }).join(``)}</tr>`;
+      body.addEventListener(`change`, updateGridTotals);
+      updateGridTotals();
+    }
+
+    function updateGridTotals() {
+      const totals = [0, 0, 0, 0];
+      let count = 0;
+      document.querySelectorAll(`#gi-body select`).forEach(function (s) {
+        if (s.value) { totals[Number(s.dataset.col)] += Number(s.value); count++; }
+      });
+      totals.forEach(function (v, i) { document.getElementById(`gi-t${i}`).textContent = v; });
+      document.getElementById(`gi-msg`).innerHTML = count < 40
+        ? `<strong>Notes saisies : ${count} / 40</strong>`
+        : `<strong>Grille complète.</strong> Le total confirme-t-il votre idée de départ ? Justifiez votre choix.`;
+    }
+
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        question: `Quel mécanisme réalise une transformation de mouvement « Rotation → Translation » grâce à un engrenage ?`,
+        options: [
+          `Le flipper à bras pivotant`,
+          `Le vérin poussoir à pignon-crémaillère`,
+          `La catapulte à bras de levier`,
+          `Un moteur seul sans pièce ajoutée`
+        ],
+        correct: 1,
+        explanation: `Dans le vérin poussoir, le pignon tourne (rotation) et entraîne la crémaillère en ligne droite (translation) dans son fourreau (liaison glissière).`
+      },
+      {
+        id: `q2`,
+        question: `Dans la chaîne d’énergie du flipper RoboFoot, quelle fonction assure le servomoteur 180° ?`,
+        options: [
+          `Alimenter le système en énergie électrique`,
+          `Convertir l’énergie électrique en énergie mécanique de rotation`,
+          `Acquérir l’ordre de tir envoyé par le pilote`,
+          `Stocker les données du programme`
+        ],
+        correct: 1,
+        explanation: `Un actionneur (moteur CC ou servomoteur) assure la fonction « Convertir » de la chaîne d’énergie : il transforme l’énergie électrique en énergie mécanique.`
+      },
+      {
+        id: `q3`,
+        question: `Pourquoi remplit-on une grille de décision avant de choisir une solution technique ?`,
+        options: [
+          `Pour retenir la solution qui a le plus de pièces`,
+          `Pour choisir le mécanisme qui tire le plus fort`,
+          `Pour éviter de lire le cahier des charges`,
+          `Pour comparer toutes les solutions avec les mêmes critères`
+        ],
+        correct: 3,
+        explanation: `Les mêmes critères, tirés du cahier des charges, permettent de comparer les solutions et de justifier son choix.`
+      },
+      {
+        id: `q4`,
+        question: `Quelle forme d’énergie est stockée avant le tir dans le ressort comprimé et dans la catapulte à contrepoids relevé ?`,
+        options: [
+          `Énergie thermique`,
+          `Énergie lumineuse`,
+          `Énergie potentielle`,
+          `Énergie nucléaire`
+        ],
+        correct: 2,
+        explanation: `Énergie potentielle élastique pour le ressort, énergie potentielle de position pour le contrepoids. Elle devient de l’énergie cinétique au tir.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. ÉTAT GLOBAL & PERSISTANCE
+    // =========================================================================
+    const APP_STATE = {
+      activeMech: `flipper`,
+      params: {
+        flipper: 120,
+        verin: 160,
+        ressort: 40,
+        catapulte: 45
+      },
+      cycleProgress: 0, // 0..1
+      isPlayingShot: false,
+      autoLoop: false,
+      exploded: false,
+      showVectors: true,
+      selectedPart: `bras`,
+      cameraPreset: `iso`,
+      exploredMechs: [`flipper`],
+      quizAnswers: {}
+    };
+
+    let saveTimeout = null;
+    function scheduleSaveState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(async function () {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeMech: APP_STATE.activeMech,
+            params: APP_STATE.params,
+            exploded: APP_STATE.exploded,
+            showVectors: APP_STATE.showVectors,
+            exploredMechs: APP_STATE.exploredMechs,
+            quizAnswers: APP_STATE.quizAnswers
+          });
+        } catch (err) {
+          // Ignore persistence errors silently
+        }
+      }, 150);
+    }
+
+    // =========================================================================
+    // 3. MOTEUR 3D THREE.JS (PROCÉDURAL, SANS FICHIERS EXTERNES)
+    // =========================================================================
+    let scene, camera, renderer, rootGroup, mechGroup, ballMesh, vectorGroup, obstacleMesh;
+    let webglReady = false;
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    // Contrôle orbite sphérique personnalisé (glisser + molette + tactile)
+    const orbit = {
+      theta: 0.72,
+      phi: 1.02,
+      radius: 7.4,
+      target: typeof THREE === `undefined` ? null : new THREE.Vector3(0.6, 0.45, 0),
+      isDragging: false,
+      pointerDownPos: { x: 0, y: 0 },
+      lastPointer: { x: 0, y: 0 },
+      dragDistance: 0
+    };
+
+    // Références aux sous-ensembles animables et cliquables
+    const clickableMeshes = [];
+    const partGroups = {};
+    const animRefs = {};
+
+    // Palette matérielle Bauhaus
+    const MATS = {};
+
+    function initMaterials() {
+      MATS.dark = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.55, metalness: 0.15 });
+      MATS.charcoal = new THREE.MeshStandardMaterial({ color: 0x2f2f2f, roughness: 0.6, metalness: 0.2 });
+      MATS.yellow = new THREE.MeshStandardMaterial({ color: 0xffcc00, roughness: 0.35, metalness: 0.1 });
+      MATS.blue = new THREE.MeshStandardMaterial({ color: 0x0055ff, roughness: 0.38, metalness: 0.12 });
+      MATS.red = new THREE.MeshStandardMaterial({ color: 0xe63b2e, roughness: 0.35, metalness: 0.08 });
+      MATS.metal = new THREE.MeshStandardMaterial({ color: 0xc2bcb2, roughness: 0.28, metalness: 0.72 });
+      MATS.pcb = new THREE.MeshStandardMaterial({ color: 0x198038, roughness: 0.45, metalness: 0.1 });
+      MATS.glass = new THREE.MeshStandardMaterial({
+        color: 0xd9e4f5,
+        roughness: 0.15,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.36
+      });
+      MATS.floor = new THREE.MeshStandardMaterial({ color: 0xe2dbd0, roughness: 0.9, metalness: 0.0 });
+      MATS.highlight = new THREE.MeshStandardMaterial({
+        color: 0x0055ff,
+        emissive: 0x0033aa,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+        metalness: 0.15
+      });
+    }
+
+    function registerPartMesh(mesh, partId) {
+      mesh.userData.partId = partId;
+      mesh.userData.origMat = mesh.material;
+      clickableMeshes.push(mesh);
+    }
+
+    function registerPartGroup(group, partId, basePos, explodeOffset) {
+      partGroups[partId] = {
+        group: group,
+        basePos: basePos.clone(),
+        explodeOffset: explodeOffset.clone()
+      };
+      group.position.copy(basePos);
+      group.traverse(function (child) {
+        if (child.isMesh) {
+          registerPartMesh(child, partId);
+        }
+      });
+    }
+
+    // Créer un pignon denté procédural
+    function createGearMesh(teeth, innerR, outerR, thickness, mat) {
+      const shape = new THREE.Shape();
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.22;
+        const a2 = a0 + step * 0.32;
+        const a3 = a0 + step * 0.68;
+        const a4 = a0 + step * 0.78;
+        if (i === 0) shape.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        else shape.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        shape.lineTo(Math.cos(a1) * innerR, Math.sin(a1) * innerR);
+        shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+        shape.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+        shape.lineTo(Math.cos(a4) * innerR, Math.sin(a4) * innerR);
+      }
+      shape.closePath();
+
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, innerR * 0.32, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.012,
+        bevelSegments: 2
+      });
+      geom.center();
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+
+    // Créer une flèche 3D de vecteur (linéaire)
+    function createLinearVectorArrow(colorHex) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.75, 12), mat);
+      shaft.rotation.z = -Math.PI / 2;
+      shaft.position.x = 0.375;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 14), mat);
+      head.rotation.z = -Math.PI / 2;
+      head.position.x = 0.85;
+      grp.add(shaft, head);
+      return grp;
+    }
+
+    // Créer une flèche courbe de rotation autour d'un axe
+    function createRotationVectorArrow(colorHex, radius) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 });
+      const torus = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.028, 10, 28, Math.PI * 1.35), mat);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.2, 12), mat);
+      const endAngle = Math.PI * 1.35;
+      cone.position.set(Math.cos(endAngle) * radius, Math.sin(endAngle) * radius, 0);
+      cone.rotation.z = endAngle + Math.PI / 2;
+      grp.add(torus, cone);
+      return grp;
+    }
+
+    // Socle RoboFoot commun (plaque + carte Micro:bit/BitMaker + repères de tir)
+    function createCommonChassis(parentGroup, partId) {
+      const grp = new THREE.Group();
+
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 2.3), MATS.dark);
+      plate.position.set(-0.7, 0.07, 0);
+      plate.castShadow = true;
+      plate.receiveShadow = true;
+      grp.add(plate);
+
+      // 4 entretoises / pieds sous châssis
+      const cornerOffsets = [
+        [-2.1, -0.95], [-2.1, 0.95], [0.7, -0.95], [0.7, 0.95]
+      ];
+      cornerOffsets.forEach(function (pos) {
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 14), MATS.metal);
+        foot.position.set(pos[0], -0.02, pos[1]);
+        grp.add(foot);
+      });
+
+      // Module BitMaker + Micro:bit à l'arrière du châssis
+      const bitmaker = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 0.9), MATS.pcb);
+      bitmaker.position.set(-1.75, 0.2, 0);
+      bitmaker.castShadow = true;
+      grp.add(bitmaker);
+
+      const microbit = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.7), MATS.charcoal);
+      microbit.position.set(-1.75, 0.3, 0);
+      grp.add(microbit);
+
+      // Matrice LED symbolique rouge sur Micro:bit
+      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.28), MATS.red);
+      ledBar.position.set(-1.75, 0.35, 0);
+      grp.add(ledBar);
+
+      // Coupleur piles AA
+      const batteryPack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.22, 0.85), MATS.charcoal);
+      batteryPack.position.set(-1.75, 0.25, -0.75);
+      batteryPack.castShadow = true;
+      grp.add(batteryPack);
+
+      registerPartGroup(grp, partId, new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.25, 0));
+      parentGroup.add(grp);
+      return grp;
+    }
+
+    // Construction complète du mécanisme actif
+    function buildMechanism3D(mechId) {
+      if (!webglReady) return;
+
+      // Nettoyer l'ancien modèle
+      while (mechGroup.children.length > 0) {
+        mechGroup.remove(mechGroup.children[0]);
+      }
+      while (vectorGroup.children.length > 0) {
+        vectorGroup.remove(vectorGroup.children[0]);
+      }
+      clickableMeshes.length = 0;
+      Object.keys(partGroups).forEach(function (k) { delete partGroups[k]; });
+      Object.keys(animRefs).forEach(function (k) { delete animRefs[k]; });
+
+      // Réinitialiser obstacle & balle
+      obstacleMesh.visible = (mechId === `catapulte`);
+      ballMesh.visible = true;
+
+      if (mechId === `flipper`) {
+        createCommonChassis(mechGroup, `chassis`);
+
+        // Servomoteur 180°
+        const servoGrp = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.44), MATS.blue);
+        body.castShadow = true;
+        const flange = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.44), MATS.blue);
+        flange.position.y = 0.16;
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.18, 18), MATS.dark);
+        collar.position.set(0.14, 0.34, 0);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.26, 16), MATS.metal);
+        shaft.position.set(0.14, 0.48, 0);
+        servoGrp.add(body, flange, collar, shaft);
+        registerPartGroup(servoGrp, `servo`, new THREE.Vector3(-0.35, 0.22, 0.65), new THREE.Vector3(0, -0.35, 0.45));
+        mechGroup.add(servoGrp);
+
+        // Bras pivotant (languette) centré sur l'axe du servo (-0.21, 0.68, 0.65)
+        const brasPivot = new THREE.Group();
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 20), MATS.yellow);
+        hub.castShadow = true;
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.4, 1.45), MATS.yellow);
+        arm.position.set(0, -0.14, -0.72);
+        arm.castShadow = true;
+        brasPivot.add(hub, arm);
+        registerPartGroup(brasPivot, `bras`, new THREE.Vector3(-0.21, 0.68, 0.65), new THREE.Vector3(0, 0.5, 0));
+        mechGroup.add(brasPivot);
+        animRefs.flipperPivot = brasPivot;
+
+        // Patin d'impact & butées
+        const patinGrp = new THREE.Group();
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.4, 0.38), MATS.red);
+        pad.position.set(0.14, -0.14, -1.25);
+        pad.castShadow = true;
+        patinGrp.add(pad);
+        registerPartGroup(patinGrp, `patin`, new THREE.Vector3(-0.21, 0.68, 0.65), new THREE.Vector3(0.35, 0.78, 0));
+        mechGroup.add(patinGrp);
+        animRefs.patinPivot = patinGrp;
+
+        // Butées fixes (ne tournent pas avec le bras)
+        animRefs.stops = [0, 1].map(function () {
+          const stop = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.42, 12), MATS.metal);
+          registerPartMesh(stop, `patin`);
+          mechGroup.add(stop);
+          return stop;
+        });
+
+        // Vecteurs 3D
+        const rotVec = createRotationVectorArrow(0x0055ff, 0.42);
+        rotVec.rotation.x = Math.PI / 2;
+        rotVec.position.set(-0.21, 0.92, 0.65);
+        const linVec = createLinearVectorArrow(0xe63b2e);
+        linVec.position.set(0.8, 0.95, -0.6);
+        vectorGroup.add(rotVec, linVec);
+        animRefs.linVec = linVec;
+      }
+
+      else if (mechId === `verin`) {
+        createCommonChassis(mechGroup, `chassis_v`);
+
+        // Fourreau de guidage transparent
+        const fourreauGrp = new THREE.Group();
+        const baseChannel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.56), MATS.charcoal);
+        baseChannel.position.y = -0.18;
+        const sideL = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.36, 0.06), MATS.glass);
+        sideL.position.set(0, 0, -0.25);
+        const sideR = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.36, 0.06), MATS.glass);
+        sideR.position.set(0, 0, 0.25);
+        const topCover = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.06, 0.56), MATS.glass);
+        topCover.position.y = 0.21;
+        fourreauGrp.add(baseChannel, sideL, sideR, topCover);
+        registerPartGroup(fourreauGrp, `fourreau`, new THREE.Vector3(-0.35, 0.42, 0), new THREE.Vector3(0, 0.65, 0));
+        mechGroup.add(fourreauGrp);
+
+        // Moteur CC + réducteur latéral
+        const moteurGrp = new THREE.Group();
+        const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.85, 20), MATS.blue);
+        motorBody.rotation.x = Math.PI / 2;
+        motorBody.position.z = 0.52;
+        motorBody.castShadow = true;
+        const gearbox = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.32), MATS.metal);
+        gearbox.position.z = 0.05;
+        gearbox.castShadow = true;
+        const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.45, 14), MATS.metal);
+        axle.rotation.x = Math.PI / 2;
+        axle.position.z = -0.22;
+        moteurGrp.add(motorBody, gearbox, axle);
+        registerPartGroup(moteurGrp, `moteur`, new THREE.Vector3(-0.35, 0.78, 0.42), new THREE.Vector3(0, 0.2, 0.65));
+        mechGroup.add(moteurGrp);
+
+        // Pignon denté
+        const pignonGrp = new THREE.Group();
+        const pinion = createGearMesh(12, 0.22, 0.31, 0.22, MATS.metal);
+        pignonGrp.add(pinion);
+        registerPartGroup(pignonGrp, `pignon`, new THREE.Vector3(-0.35, 0.78, 0), new THREE.Vector3(0, 0.42, 0));
+        mechGroup.add(pignonGrp);
+        animRefs.pinion = pinion;
+
+        // Crémaillère + plateau poussoir
+        const cremGrp = new THREE.Group();
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.18, 0.26), MATS.yellow);
+        bar.castShadow = true;
+        cremGrp.add(bar);
+        for (let i = 0; i < 12; i++) {
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.22), MATS.yellow);
+          tooth.position.set(-0.78 + i * 0.145, 0.13, 0);
+          tooth.castShadow = true;
+          cremGrp.add(tooth);
+        }
+        const pusher = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.48, 0.62), MATS.yellow);
+        pusher.position.set(1.02, 0.05, 0);
+        pusher.castShadow = true;
+        const pusherPad = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.56), MATS.red);
+        pusherPad.position.set(1.11, 0.05, 0);
+        cremGrp.add(pusher, pusherPad);
+
+        registerPartGroup(cremGrp, `cremaillere`, new THREE.Vector3(-0.55, 0.38, 0), new THREE.Vector3(0.45, 0, 0));
+        mechGroup.add(cremGrp);
+        animRefs.rack = cremGrp;
+
+        // Vecteurs 3D
+        const rotVec = createRotationVectorArrow(0x0055ff, 0.38);
+        rotVec.position.set(-0.35, 0.78, 0.26);
+        const linVec = createLinearVectorArrow(0xe63b2e);
+        linVec.position.set(0.65, 0.42, 0);
+        vectorGroup.add(rotVec, linVec);
+        animRefs.linVec = linVec;
+      }
+
+      else if (mechId === `ressort`) {
+        createCommonChassis(mechGroup, `chassis_r`);
+
+        // Tube guide + flasques
+        const tubeGrp = new THREE.Group();
+        const rearFlange = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.75), MATS.charcoal);
+        rearFlange.position.set(-0.92, 0, 0);
+        rearFlange.castShadow = true;
+        const frontFlange = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.75), MATS.charcoal);
+        frontFlange.position.set(0.92, 0, 0);
+        frontFlange.castShadow = true;
+        const glassTube = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.75, 24, 1, true), MATS.glass);
+        glassTube.rotation.z = Math.PI / 2;
+        const guideRod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.9, 12), MATS.metal);
+        guideRod.rotation.z = Math.PI / 2;
+        tubeGrp.add(rearFlange, frontFlange, glassTube, guideRod);
+        registerPartGroup(tubeGrp, `tube`, new THREE.Vector3(-0.4, 0.55, 0), new THREE.Vector3(0, 0.65, 0));
+        mechGroup.add(tubeGrp);
+
+        // Ressort hélicoïdal dynamique (14 spires annulaires orientées)
+        const springGrp = new THREE.Group();
+        const coils = [];
+        const coilGeom = new THREE.TorusGeometry(0.2, 0.036, 10, 22);
+        for (let i = 0; i < 14; i++) {
+          const coil = new THREE.Mesh(coilGeom, MATS.metal);
+          coil.rotation.y = Math.PI / 2;
+          coil.rotation.x = 0.14;
+          coil.castShadow = true;
+          springGrp.add(coil);
+          coils.push(coil);
+        }
+        registerPartGroup(springGrp, `ressort_coil`, new THREE.Vector3(-1.24, 0.55, 0), new THREE.Vector3(0, 0.35, 0));
+        mechGroup.add(springGrp);
+        animRefs.coils = coils;
+
+        // Piston percuteur + ergot d'armement
+        const pistonGrp = new THREE.Group();
+        const pistonHead = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.16, 20), MATS.yellow);
+        pistonHead.rotation.z = Math.PI / 2;
+        pistonHead.castShadow = true;
+        const strikerShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.72, 14), MATS.yellow);
+        strikerShaft.rotation.z = Math.PI / 2;
+        strikerShaft.position.x = 0.38;
+        const strikerTip = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 18), MATS.red);
+        strikerTip.rotation.z = Math.PI / 2;
+        strikerTip.position.x = 0.76;
+        const catchPin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.12), MATS.yellow);
+        catchPin.position.set(0, -0.24, 0);
+        pistonGrp.add(pistonHead, strikerShaft, strikerTip, catchPin);
+        registerPartGroup(pistonGrp, `piston`, new THREE.Vector3(-0.08, 0.55, 0), new THREE.Vector3(0.45, 0, 0));
+        mechGroup.add(pistonGrp);
+        animRefs.piston = pistonGrp;
+
+        // Came d'armement + cliquet
+        const cameGrp = new THREE.Group();
+        const camShape = new THREE.Shape();
+        camShape.absarc(0, 0, 0.24, 0, Math.PI * 1.65, false);
+        camShape.lineTo(0.36, 0.05);
+        camShape.lineTo(0.24, 0);
+        const camGeom = new THREE.ExtrudeGeometry(camShape, { depth: 0.14, bevelEnabled: false });
+        camGeom.center();
+        const camMesh = new THREE.Mesh(camGeom, MATS.blue);
+        camMesh.castShadow = true;
+        const camAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 12), MATS.metal);
+        camAxle.rotation.x = Math.PI / 2;
+        cameGrp.add(camMesh, camAxle);
+        registerPartGroup(cameGrp, `came`, new THREE.Vector3(-0.42, 0.25, 0.28), new THREE.Vector3(0, -0.25, 0.55));
+        mechGroup.add(cameGrp);
+        animRefs.cam = camMesh;
+
+        // Vecteurs 3D
+        const rotVec = createRotationVectorArrow(0x0055ff, 0.34);
+        rotVec.position.set(-0.42, 0.25, 0.52);
+        const linVec = createLinearVectorArrow(0xe63b2e);
+        linVec.position.set(0.65, 0.55, 0);
+        vectorGroup.add(rotVec, linVec);
+        animRefs.linVec = linVec;
+      }
+
+      else if (mechId === `catapulte`) {
+        createCommonChassis(mechGroup, `chassis_c`);
+
+        // Bâti, axe et butée réglable
+        const batiGrp = new THREE.Group();
+        [-0.45, 0.45].forEach(function (z) {
+          [[0, 0.11, 1.11], [-0.25, -0.423, 1.22], [0.25, 0.423, 1.22]].forEach(function (p, i) {
+            const beam = new THREE.Mesh(new THREE.BoxGeometry(0.1, p[2], 0.1), MATS.charcoal);
+            beam.position.set(p[0], 0.555, z);
+            beam.rotation.z = i === 0 ? 0 : p[1];
+            beam.castShadow = true;
+            batiGrp.add(beam);
+          });
+        });
+        const stopGrp = new THREE.Group();
+        stopGrp.position.set(0, 1.11, 0);
+        const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.0, 16), MATS.red);
+        crossbar.rotation.x = Math.PI / 2;
+        crossbar.position.x = 0.55;
+        stopGrp.add(crossbar);
+        [-0.45, 0.45].forEach(function (z) {
+          const link = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.07), MATS.charcoal);
+          link.position.set(0.275, 0, z);
+          stopGrp.add(link);
+        });
+        batiGrp.add(stopGrp);
+        registerPartGroup(batiGrp, `bati_cat`, new THREE.Vector3(0.1, 0.14, 0), new THREE.Vector3(0.9, 0, 0));
+        mechGroup.add(batiGrp);
+        animRefs.stopGrp = stopGrp;
+
+        // Bras + godet (côté long)
+        const levierGrp = new THREE.Group();
+        const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 14), MATS.metal);
+        axle.rotation.x = Math.PI / 2;
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.95, 0.16), MATS.yellow);
+        arm.position.set(0, 0.475, 0);
+        arm.castShadow = true;
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.1, 20), MATS.yellow);
+        cup.rotation.z = -Math.PI / 2;
+        cup.position.set(0.09, 1.45, 0);
+        levierGrp.add(axle, arm, cup);
+        registerPartGroup(levierGrp, `levier`, new THREE.Vector3(0.1, 1.25, 0), new THREE.Vector3(0, 0.65, 0));
+        mechGroup.add(levierGrp);
+        animRefs.catapultArm = levierGrp;
+
+        // Contrepoids (côté court, tourne avec le bras)
+        const poidsGrp = new THREE.Group();
+        const weight = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.5), MATS.charcoal);
+        weight.position.set(0, -0.5, 0);
+        weight.castShadow = true;
+        poidsGrp.add(weight);
+        registerPartGroup(poidsGrp, `contrepoids`, new THREE.Vector3(0.1, 1.25, 0), new THREE.Vector3(0, 0.15, 0.8));
+        mechGroup.add(poidsGrp);
+        animRefs.weight = poidsGrp;
+
+        // Servo de verrouillage
+        const treuilGrp = new THREE.Group();
+        const servoBody = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.4, 0.3), MATS.blue);
+        servoBody.castShadow = true;
+        const latchHook = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.36), MATS.metal);
+        latchHook.position.set(0, 0.22, -0.22);
+        treuilGrp.add(servoBody, latchHook);
+        registerPartGroup(treuilGrp, `treuil`, new THREE.Vector3(-0.88, 0.34, 0.36), new THREE.Vector3(0, 0, 0.7));
+        mechGroup.add(treuilGrp);
+        animRefs.latchHook = latchHook;
+
+        // Vecteurs 3D
+        const rotVec = createRotationVectorArrow(0x0055ff, 0.45);
+        rotVec.position.set(0.1, 1.25, 0.72);
+        rotVec.scale.x = -1; // rotation dans le sens du tir
+        const linVec = createLinearVectorArrow(0xe63b2e);
+        linVec.position.set(0.3, 2.6, 0);
+        linVec.rotation.z = 0.72;
+        vectorGroup.add(rotVec, linVec);
+        animRefs.linVec = linVec;
+      }
+
+      applyExplodedOffsets();
+      updateMechanismPose(APP_STATE.cycleProgress);
+      highlightSelectedPart(APP_STATE.selectedPart);
+    }
+
+    function applyExplodedOffsets() {
+      if (!webglReady) return;
+      const factor = APP_STATE.exploded ? 1 : 0;
+      Object.keys(partGroups).forEach(function (key) {
+        const item = partGroups[key];
+        item.group.position.copy(item.basePos).addScaledVector(item.explodeOffset, factor);
+      });
+    }
+
+    // Hauteur du ballon : posé sur le châssis, puis sur le sol
+    function ballHeight(x) {
+      return 0.48 - 0.14 * Math.max(0, Math.min(1, (x - 0.9) / 0.34));
+    }
+
+    // Met à jour la cinématique à l'instant t (0..1)
+    function updateMechanismPose(t) {
+      if (!webglReady) return;
+      const mech = APP_STATE.activeMech;
+      const param = APP_STATE.params[mech];
+      const expOffset = APP_STATE.exploded ? 1 : 0;
+
+      let phaseLabel = `Position repos`;
+
+      if (mech === `flipper`) {
+        const half = (param * Math.PI) / 360;
+        const START = 0.15, STRIKE = 0.30;
+        let angle = half;
+        if (t < START) {
+          phaseLabel = `Armé (prêt)`;
+        } else if (t < START + STRIKE) {
+          angle = half - 2 * half * ((t - START) / STRIKE);
+          phaseLabel = angle > 0 ? `Frappe` : `Ballon propulsé`;
+        } else if (t < 0.65) {
+          angle = -half;
+          phaseLabel = `Ballon propulsé`;
+        } else {
+          angle = -half + 2 * half * ((t - 0.65) / 0.35);
+          phaseLabel = `Retour du servomoteur`;
+        }
+        if (animRefs.flipperPivot) animRefs.flipperPivot.rotation.y = angle;
+        if (animRefs.patinPivot) animRefs.patinPivot.rotation.y = angle;
+        if (animRefs.stops) {
+          [half + 0.28, -half - 0.28].forEach(function (a, i) {
+            animRefs.stops[i].position.set(-0.21 - 0.7 * Math.sin(a), 0.35, 0.65 - 0.7 * Math.cos(a));
+          });
+        }
+
+        // Ballon : le contact a lieu quand le bras passe à l'angle 0,
+        // puis le ballon reste toujours devant le patin (synchronisation)
+        const x0 = 0.34, z0 = -0.60;
+        const contactT = START + STRIKE / 2;
+        let x = x0;
+        if (t >= contactT) {
+          const dt = (t - contactT) / (1 - contactT);
+          const dist = (1.6 + (param / 180) * 2.4) * (1 - Math.pow(1 - dt, 1.7));
+          const a = t < 0.65 ? Math.max(angle, -0.35) : -0.35;
+          const pushed = -0.21 + (0.55 - 1.25 * Math.sin(a)) / Math.cos(a);
+          x = Math.max(x0 + dist, Math.min(pushed, x0 + 1.0));
+        }
+        ballMesh.position.set(x, ballHeight(x), z0);
+        ballMesh.rotation.z = -(x - x0) * 2.8;
+      }
+
+      else if (mech === `verin`) {
+        const stroke = 1.25;
+        let ext = 0;
+        if (t < 0.10) {
+          ext = 0;
+          phaseLabel = `Tige rétractée`;
+        } else if (t < 0.48) {
+          const p = (t - 0.10) / 0.38;
+          ext = stroke * p;
+          phaseLabel = `Sortie de la tige`;
+        } else if (t < 0.62) {
+          ext = stroke;
+          phaseLabel = `Fin de course`;
+        } else {
+          const p = (t - 0.62) / 0.38;
+          ext = stroke * (1 - p);
+          phaseLabel = `Rétraction (Pont H)`;
+        }
+
+        const baseRack = partGroups.cremaillere.basePos;
+        const expRack = partGroups.cremaillere.explodeOffset;
+        if (animRefs.rack) {
+          animRefs.rack.position.x = baseRack.x + ext + expRack.x * expOffset;
+        }
+        if (animRefs.pinion) {
+          animRefs.pinion.rotation.z = ext / 0.265;
+        }
+
+        const x0 = 1.03;
+        const contactT = 0.10 + 0.38 * 0.10 / stroke;
+        let x = x0;
+        if (t >= contactT) {
+          const dt = (t - contactT) / (1 - contactT);
+          const dist = (0.8 + (param / 200) * 1.9) * 1.5 * (1 - Math.pow(1 - dt, 1.5));
+          const pushed = t < 0.62 ? 0.93 + ext : 0.93 + stroke;
+          x = Math.max(x0 + dist, pushed);
+        }
+        ballMesh.position.set(x, ballHeight(x), 0);
+        ballMesh.rotation.z = -(x - x0) * 2.8;
+      }
+
+      else if (mech === `ressort`) {
+        const maxComp = 0.3 + ((param - 20) / 35) * 0.55; // compression 0.3 .. 0.85
+        let pistonBack = 0;
+        let camAngle = 0;
+
+        if (t < 0.55) {
+          const p = t / 0.55;
+          pistonBack = maxComp * p;
+          camAngle = -p * 1.9;
+          phaseLabel = `Armement (compression)`;
+        } else if (t < 0.65) {
+          const p = (t - 0.55) / 0.10;
+          pistonBack = maxComp * (1 - p) - 0.25 * p;
+          camAngle = -2.2;
+          phaseLabel = `Détente brutale !`;
+        } else {
+          const p = (t - 0.65) / 0.35;
+          pistonBack = -0.25 * Math.cos(p * Math.PI * 3) * (1 - p);
+          camAngle = -2.2 - p * 0.8;
+          phaseLabel = `Oscillation & Tir`;
+        }
+
+        const pistonBaseX = partGroups.piston.basePos.x;
+        const pistonExpX = partGroups.piston.explodeOffset.x * expOffset;
+        const currentPistonX = pistonBaseX - pistonBack + pistonExpX;
+        if (animRefs.piston) animRefs.piston.position.x = currentPistonX;
+        if (animRefs.cam) animRefs.cam.rotation.z = camAngle;
+
+        // Mettre à jour les 14 spires du ressort entre x = -1.24 et la face arrière du piston
+        if (animRefs.coils) {
+          const startX = 0;
+          const endX = Math.max(0.28, (currentPistonX - partGroups.ressort_coil.basePos.x) - 0.12);
+          const count = animRefs.coils.length;
+          for (let i = 0; i < count; i++) {
+            const frac = i / (count - 1);
+            animRefs.coils[i].position.x = startX + frac * endX;
+          }
+        }
+
+        const x0 = 1.13;
+        const hitT = 0.55 + 0.10 * (maxComp + 0.05) / (maxComp + 0.25);
+        let x = x0;
+        if (t >= hitT) {
+          const dt = (t - hitT) / (1 - hitT);
+          const dist = (1.8 + (param / 55) * 2.9) * (1 - Math.pow(1 - dt, 1.8));
+          const pushed = 1.08 - Math.min(-0.05, t < 0.65 ? pistonBack : -0.25);
+          x = Math.max(x0 + dist, pushed);
+        }
+        ballMesh.position.set(x, ballHeight(x), 0);
+        ballMesh.rotation.z = -(x - x0) * 3.0;
+      }
+
+      else if (mech === `catapulte`) {
+        const alpha = (param * Math.PI) / 180;   // angle de lâcher
+        const launchArmRot = alpha;              // position de butée
+        const cockedArmRot = 2.18;               // godet abaissé, contrepoids relevé
+        let armRot = launchArmRot;
+
+        if (t < 0.42) {
+          armRot = launchArmRot + (cockedArmRot - launchArmRot) * (t / 0.42);
+          phaseLabel = `Armement (contrepoids relevé)`;
+        } else if (t < 0.56) {
+          const p = (t - 0.42) / 0.14;
+          armRot = cockedArmRot + (launchArmRot - cockedArmRot) * p * p;
+          phaseLabel = `Libération (contrepoids descend)`;
+        } else {
+          phaseLabel = `Vol du ballon (en cloche)`;
+        }
+
+        if (animRefs.catapultArm) animRefs.catapultArm.rotation.z = armRot;
+        if (animRefs.weight) animRefs.weight.rotation.z = armRot;
+        if (animRefs.stopGrp) animRefs.stopGrp.rotation.z = Math.PI / 2 + alpha - 0.29;
+        if (animRefs.latchHook) animRefs.latchHook.position.z = t > 0.41 && t < 0.65 ? 0.05 : -0.22;
+
+        const releaseT = 0.56;
+        const cupAt = function (rot) {
+          return new THREE.Vector3(0.45, 1.45, 0)
+            .applyAxisAngle(new THREE.Vector3(0, 0, 1), rot)
+            .add(partGroups.levier.group.position);
+        };
+        if (t < releaseT) {
+          ballMesh.position.copy(cupAt(armRot));
+          ballMesh.rotation.set(0, 0, 0);
+        } else {
+          const tau = (t - releaseT) / (1 - releaseT);
+          const p0 = cupAt(launchArmRot);
+          const timeSec = tau * 1.5;
+          const x = Math.min(5.0, p0.x + 6.2 * Math.cos(alpha) * timeSec);
+          const y = Math.max(0.34, p0.y + 6.2 * Math.sin(alpha) * timeSec - 4.6 * timeSec * timeSec);
+          ballMesh.position.set(x, y, 0);
+          ballMesh.rotation.z = -tau * 6;
+        }
+      }
+
+      const elPhase = document.getElementById(`tel-phase`);
+      if (elPhase) elPhase.textContent = phaseLabel;
+    }
+
+    function highlightSelectedPart(partId) {
+      if (!webglReady) return;
+      clickableMeshes.forEach(function (mesh) {
+        if (mesh.userData.partId === partId) {
+          mesh.material = MATS.highlight;
+        } else {
+          mesh.material = mesh.userData.origMat;
+        }
+      });
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      const sinPhi = Math.sin(orbit.phi);
+      camera.position.set(
+        orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+        orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+        orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+      );
+      camera.lookAt(orbit.target);
+    }
+
+    function init3DScene() {
+      const container = document.getElementById(`viewport-3d`);
+      if (!container) return;
+
+      try {
+        if (typeof THREE === `undefined`) throw new Error(`Three.js indisponible`);
+        const width = container.clientWidth || 720;
+        const height = container.clientHeight || 460;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xebe5da);
+
+        camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
+        updateCameraPosition();
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: `high-performance` });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        initMaterials();
+
+        // Éclairage atelier clair et contrasté
+        const ambient = new THREE.AmbientLight(0xffffff, 0.68);
+        scene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.05);
+        keyLight.position.set(5, 9, 6);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 1024;
+        keyLight.shadow.mapSize.height = 1024;
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 25;
+        keyLight.shadow.camera.left = -6;
+        keyLight.shadow.camera.right = 8;
+        keyLight.shadow.camera.top = 6;
+        keyLight.shadow.camera.bottom = -6;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xdce8ff, 0.45);
+        fillLight.position.set(-5, 4, -5);
+        scene.add(fillLight);
+
+        // Sol et grille métrique
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 14), MATS.floor);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(1.5, -0.06, 0);
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        const grid = new THREE.GridHelper(18, 18, 0x1a1a1a, 0xc9c2b6);
+        grid.position.set(1.5, -0.055, 0);
+        scene.add(grid);
+
+        // Ligne de but symbolique à x = 4.6
+        const goalLine = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 2.8), MATS.blue);
+        goalLine.position.set(4.5, -0.04, 0);
+        scene.add(goalLine);
+
+        rootGroup = new THREE.Group();
+        mechGroup = new THREE.Group();
+        vectorGroup = new THREE.Group();
+        rootGroup.add(mechGroup);
+        rootGroup.add(vectorGroup);
+        scene.add(rootGroup);
+
+        // Ballon RoboFoot (sphère rouge avec bande noire pour visualiser la rotation)
+        ballMesh = new THREE.Group();
+        const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 24), MATS.red);
+        sphere.castShadow = true;
+        const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.342, 0.025, 8, 28), MATS.dark);
+        stripe.rotation.y = Math.PI / 2;
+        ballMesh.add(sphere, stripe);
+        scene.add(ballMesh);
+
+        // Obstacle robot adverse (visible uniquement pour le lob de la catapulte)
+        obstacleMesh = new THREE.Group();
+        const obsWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.72, 1.4), MATS.blue);
+        obsWall.position.set(2.35, 0.32, 0);
+        obsWall.castShadow = true;
+        const obsTop = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.08, 1.44), MATS.dark);
+        obsTop.position.set(2.35, 0.68, 0);
+        obstacleMesh.add(obsWall, obsTop);
+        obstacleMesh.visible = false;
+        scene.add(obstacleMesh);
+
+        webglReady = true;
+        setupCanvasInteractions(renderer.domElement);
+
+        if (typeof ResizeObserver !== `undefined`) {
+          const ro = new ResizeObserver(function () {
+            if (!renderer || !camera) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w > 0 && h > 0) {
+              camera.aspect = w / h;
+              camera.updateProjectionMatrix();
+              renderer.setSize(w, h);
+            }
+          });
+          ro.observe(container);
+        }
+
+        buildMechanism3D(APP_STATE.activeMech);
+        startRenderLoop();
+      } catch (err) {
+        webglReady = false;
+        container.innerHTML = `
+          <div class="webgl-fallback">
+            <p><strong>La 3D ne peut pas s’afficher (pas d’accès à Internet ou navigateur non compatible).</strong></p>
+            <p>Le reste de la page fonctionne : pièces, diagramme FAST, grille de décision et quiz.</p>
+          </div>
+        `;
+      }
+    }
+
+    function setupCanvasInteractions(domEl) {
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      domEl.addEventListener(`pointerdown`, function (e) {
+        orbit.isDragging = true;
+        orbit.dragDistance = 0;
+        orbit.pointerDownPos = { x: e.clientX, y: e.clientY };
+        orbit.lastPointer = { x: e.clientX, y: e.clientY };
+        domEl.setPointerCapture(e.pointerId);
+      });
+
+      domEl.addEventListener(`pointermove`, function (e) {
+        if (!orbit.isDragging) return;
+        const dx = e.clientX - orbit.lastPointer.x;
+        const dy = e.clientY - orbit.lastPointer.y;
+        orbit.dragDistance += Math.abs(dx) + Math.abs(dy);
+        orbit.lastPointer = { x: e.clientX, y: e.clientY };
+
+        orbit.theta -= dx * 0.0085;
+        orbit.phi = Math.max(0.22, Math.min(Math.PI * 0.47, orbit.phi - dy * 0.0075));
+        updateCameraPosition();
+        clearCameraActiveButtons();
+      });
+
+      domEl.addEventListener(`pointerup`, function (e) {
+        orbit.isDragging = false;
+        if (domEl.hasPointerCapture(e.pointerId)) {
+          domEl.releasePointerCapture(e.pointerId);
+        }
+        // Si c'est un clic net (sans glisser), identifier la pièce 3D sous le curseur
+        if (orbit.dragDistance < 6) {
+          const rect = domEl.getBoundingClientRect();
+          pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObjects(clickableMeshes, false);
+          if (hits.length > 0 && hits[0].object.userData.partId) {
+            selectPart(hits[0].object.userData.partId);
+          }
+        }
+      });
+
+      domEl.addEventListener(`wheel`, function (e) {
+        e.preventDefault();
+        orbit.radius = Math.max(3.6, Math.min(13.0, orbit.radius + e.deltaY * 0.006));
+        updateCameraPosition();
+      }, { passive: false });
+    }
+
+    function startRenderLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      function tick(now) {
+        if (!lastTimestamp) lastTimestamp = now;
+        const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+        lastTimestamp = now;
+
+        if (APP_STATE.isPlayingShot || APP_STATE.autoLoop) {
+          const cycleDuration = APP_STATE.activeMech === `catapulte` ? 2.4 : 2.0;
+          APP_STATE.cycleProgress += dt / cycleDuration;
+          if (APP_STATE.cycleProgress >= 1) {
+            if (APP_STATE.autoLoop) {
+              APP_STATE.cycleProgress = 0;
+            } else {
+              APP_STATE.cycleProgress = 1;
+              APP_STATE.isPlayingShot = false;
+            }
+          }
+          syncCycleUI();
+          updateMechanismPose(APP_STATE.cycleProgress);
+        }
+
+        if (vectorGroup) {
+          vectorGroup.visible = APP_STATE.showVectors;
+        }
+
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+        animFrameId = requestAnimationFrame(tick);
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 4. GESTIONNAIRES D'INTERACTION (DÉCLARATIONS HOISTÉES)
+    // =========================================================================
+    function selectMechanism(mechId) {
+      if (!MECHANISMS[mechId]) return;
+      APP_STATE.activeMech = mechId;
+      APP_STATE.cycleProgress = 0;
+      APP_STATE.isPlayingShot = false;
+      APP_STATE.selectedPart = MECHANISMS[mechId].defaultPart;
+
+      if (APP_STATE.exploredMechs.indexOf(mechId) === -1) {
+        APP_STATE.exploredMechs.push(mechId);
+      }
+
+      buildMechanism3D(mechId);
+      renderMechanismUI();
+      scheduleSaveState();
+    }
+
+    function selectPart(partId) {
+      const mech = MECHANISMS[APP_STATE.activeMech];
+      const part = mech.parts.find(function (p) { return p.id === partId; });
+      if (!part) return;
+      APP_STATE.selectedPart = partId;
+      highlightSelectedPart(partId);
+      renderPartInspector();
+    }
+
+    function triggerShot() {
+      APP_STATE.cycleProgress = 0;
+      APP_STATE.isPlayingShot = true;
+      syncCycleUI();
+    }
+
+    function toggleAutoLoop() {
+      APP_STATE.autoLoop = !APP_STATE.autoLoop;
+      if (APP_STATE.autoLoop) {
+        APP_STATE.isPlayingShot = true;
+      }
+      const btn = document.getElementById(`btn-loop`);
+      const txt = document.getElementById(`btn-loop-text`);
+      if (btn) btn.classList.toggle(`is-on`, APP_STATE.autoLoop);
+      if (txt) txt.textContent = APP_STATE.autoLoop ? `Boucle continue : ON` : `Boucle continue : OFF`;
+    }
+
+    function toggleExploded() {
+      APP_STATE.exploded = !APP_STATE.exploded;
+      const btn = document.getElementById(`btn-exploded`);
+      if (btn) btn.classList.toggle(`is-on`, APP_STATE.exploded);
+      applyExplodedOffsets();
+      updateMechanismPose(APP_STATE.cycleProgress);
+      scheduleSaveState();
+    }
+
+    function toggleVectors() {
+      APP_STATE.showVectors = !APP_STATE.showVectors;
+      const btn = document.getElementById(`btn-vectors`);
+      if (btn) btn.classList.toggle(`is-on`, APP_STATE.showVectors);
+      scheduleSaveState();
+    }
+
+    function onCycleSliderInput(val) {
+      APP_STATE.isPlayingShot = false;
+      APP_STATE.autoLoop = false;
+      const btn = document.getElementById(`btn-loop`);
+      const txt = document.getElementById(`btn-loop-text`);
+      if (btn) btn.classList.remove(`is-on`);
+      if (txt) txt.textContent = `Boucle continue : OFF`;
+
+      const pct = Number(val);
+      APP_STATE.cycleProgress = Math.max(0, Math.min(1, pct / 100));
+      const readout = document.getElementById(`readout-cycle`);
+      if (readout) readout.textContent = `${pct} %`;
+      updateMechanismPose(APP_STATE.cycleProgress);
+    }
+
+    function onParamSliderInput(val) {
+      const mechId = APP_STATE.activeMech;
+      const mech = MECHANISMS[mechId];
+      const numVal = Number(val);
+      APP_STATE.params[mechId] = numVal;
+      const readout = document.getElementById(`readout-param`);
+      if (readout) readout.textContent = `${numVal} ${mech.paramUnit}`;
+      updateMechanismPose(APP_STATE.cycleProgress);
+      scheduleSaveState();
+    }
+
+    function clearCameraActiveButtons() {
+      [`cam-iso`, `cam-top`, `cam-side`, `cam-front`].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove(`is-active`);
+      });
+    }
+
+    function setCameraPreset(preset) {
+      if (!orbit.target) return;
+      APP_STATE.cameraPreset = preset;
+      clearCameraActiveButtons();
+      const btn = document.getElementById(`cam-${preset}`);
+      if (btn) btn.classList.add(`is-active`);
+
+      if (preset === `iso`) {
+        orbit.theta = 0.72;
+        orbit.phi = 1.02;
+        orbit.radius = 7.4;
+        orbit.target.set(0.6, 0.45, 0);
+      } else if (preset === `top`) {
+        orbit.theta = 0.01;
+        orbit.phi = 0.22;
+        orbit.radius = 8.2;
+        orbit.target.set(0.7, 0.2, 0);
+      } else if (preset === `side`) {
+        orbit.theta = 0.0;
+        orbit.phi = 1.38;
+        orbit.radius = 7.4;
+        orbit.target.set(0.7, 0.55, 0);
+      } else if (preset === `front`) {
+        orbit.theta = Math.PI / 2;
+        orbit.phi = 1.25;
+        orbit.radius = 6.8;
+        orbit.target.set(0.2, 0.5, 0);
+      }
+      updateCameraPosition();
+    }
+
+    function answerQuiz(qId, optIdx) {
+      APP_STATE.quizAnswers[qId] = optIdx;
+      renderQuiz();
+      scheduleSaveState();
+    }
+
+    function resetQuiz(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer la réinitialisation`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Réinitialiser le quiz`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Réinitialiser le quiz`;
+      APP_STATE.quizAnswers = {};
+      renderQuiz();
+      scheduleSaveState();
+    }
+
+    // =========================================================================
+    // 5. RENDU DE L'INTERFACE PÉDAGOGIQUE
+    // =========================================================================
+    function syncCycleUI() {
+      const pct = Math.round(APP_STATE.cycleProgress * 100);
+      const slider = document.getElementById(`slider-cycle`);
+      const readout = document.getElementById(`readout-cycle`);
+      if (slider) slider.value = pct;
+      if (readout) readout.textContent = `${pct} %`;
+    }
+
+    function renderMechanismUI() {
+      const mechId = APP_STATE.activeMech;
+      const mech = MECHANISMS[mechId];
+
+      // Onglets actifs
+      Object.keys(MECHANISMS).forEach(function (id) {
+        const tab = document.getElementById(`tab-${id}`);
+        if (tab) {
+          const active = id === mechId;
+          tab.classList.toggle(`is-active`, active);
+          tab.setAttribute(`aria-selected`, active ? `true` : `false`);
+        }
+        const fastBtn = document.getElementById(`fast-${id}`);
+        if (fastBtn) fastBtn.classList.toggle(`is-active`, id === mechId);
+      });
+
+      // Compteur progression
+      const expEl = document.getElementById(`explored-count`);
+      if (expEl) expEl.textContent = `${APP_STATE.exploredMechs.length} / 4`;
+
+      // HUD
+      const hudName = document.getElementById(`hud-mech-name`);
+      const badgeActu = document.getElementById(`badge-actu`);
+      if (hudName) hudName.textContent = `${mech.code} • ${mech.title}`;
+      if (badgeActu) badgeActu.textContent = mech.actuatorBadge;
+
+      // Curseurs
+      syncCycleUI();
+      const paramSlider = document.getElementById(`slider-param`);
+      const paramLabel = document.getElementById(`label-param`);
+      const paramReadout = document.getElementById(`readout-param`);
+      const currentParam = APP_STATE.params[mechId];
+      if (paramLabel) paramLabel.textContent = mech.paramLabel;
+      if (paramSlider) {
+        paramSlider.min = mech.paramMin;
+        paramSlider.max = mech.paramMax;
+        paramSlider.step = mech.paramStep;
+        paramSlider.value = currentParam;
+      }
+      if (paramReadout) paramReadout.textContent = `${currentParam} ${mech.paramUnit}`;
+
+      // Toggles
+      const btnExp = document.getElementById(`btn-exploded`);
+      const btnVec = document.getElementById(`btn-vectors`);
+      if (btnExp) btnExp.classList.toggle(`is-on`, APP_STATE.exploded);
+      if (btnVec) btnVec.classList.toggle(`is-on`, APP_STATE.showVectors);
+
+      // Nomenclature des pièces
+      renderPartInspector();
+
+      // Chaîne d'énergie
+      const chainEl = document.getElementById(`energy-chain`);
+      if (chainEl) {
+        chainEl.innerHTML = mech.energyChain.map(function (step) {
+          return `
+            <div class="chain-step">
+              <div class="chain-fn ${step.convert ? `chain-fn--convert` : ``}">${step.fn}</div>
+              <div class="chain-sol">${step.sol}</div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      renderComparisonSection();
+      updateMechanismPose(APP_STATE.cycleProgress);
+    }
+
+    function renderPartInspector() {
+      const mech = MECHANISMS[APP_STATE.activeMech];
+      const partsList = document.getElementById(`parts-list`);
+      if (partsList) {
+        partsList.innerHTML = mech.parts.map(function (p) {
+          const isSel = p.id === APP_STATE.selectedPart;
+          return `<button type="button" class="part-chip ${isSel ? `is-selected` : ``}" onclick="selectPart('${p.id}')">${p.name}</button>`;
+        }).join(``);
+      }
+
+      const part = mech.parts.find(function (p) { return p.id === APP_STATE.selectedPart; }) || mech.parts[0];
+      const titleEl = document.getElementById(`part-detail-title`);
+      const metaEl = document.getElementById(`part-detail-meta`);
+      const descEl = document.getElementById(`part-detail-desc`);
+      const toastEl = document.getElementById(`hud-selected-part`);
+
+      if (titleEl) titleEl.textContent = part.name;
+      if (metaEl) metaEl.textContent = `Matériau : ${part.material} • ${part.liaison}`;
+      if (descEl) descEl.textContent = part.desc;
+      if (toastEl) toastEl.textContent = `Pièce active : ${part.name}`;
+    }
+
+    function renderComparisonSection() {
+      
+    }
+
+    function renderQuiz() {
+      const grid = document.getElementById(`quiz-grid`);
+      if (!grid) return;
+
+      let score = 0;
+      grid.innerHTML = QUIZ_QUESTIONS.map(function (q, qIndex) {
+        const chosen = APP_STATE.quizAnswers[q.id];
+        const hasAnswered = typeof chosen === `number`;
+        if (hasAnswered && chosen === q.correct) score++;
+
+        const optionsHtml = q.options.map(function (optText, idx) {
+          let cls = `quiz-opt`;
+          if (hasAnswered) {
+            if (idx === q.correct) cls += ` is-correct`;
+            else if (idx === chosen) cls += ` is-wrong`;
+          }
+          return `<button type="button" class="${cls}" ${hasAnswered ? `disabled` : ``} onclick="answerQuiz('${q.id}', ${idx})">${optText}</button>`;
+        }).join(``);
+
+        return `
+          <article class="quiz-card">
+            <span class="spec-label">Question ${qIndex + 1} / ${QUIZ_QUESTIONS.length}</span>
+            <h3 class="quiz-q">${q.question}</h3>
+            <div class="quiz-options">${optionsHtml}</div>
+            <div class="quiz-feedback ${hasAnswered ? `is-visible` : ``}">
+              <strong>${hasAnswered && chosen === q.correct ? `Exact ! ` : `À retenir : `}</strong>${q.explanation}
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      const scoreEl = document.getElementById(`quiz-score`);
+      if (scoreEl) scoreEl.textContent = `Score : ${score} / ${QUIZ_QUESTIONS.length}`;
+    }
+
+    // =========================================================================
+    // 6. INITIALISATION DE L'APPLICATION
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.activeMech && MECHANISMS[saved.activeMech]) {
+              APP_STATE.activeMech = saved.activeMech;
+              APP_STATE.selectedPart = MECHANISMS[saved.activeMech].defaultPart;
+            }
+            if (saved.params && typeof saved.params === `object`) {
+              Object.keys(APP_STATE.params).forEach(function (k) {
+                if (typeof saved.params[k] === `number`) APP_STATE.params[k] = saved.params[k];
+              });
+            }
+            if (typeof saved.exploded === `boolean`) APP_STATE.exploded = saved.exploded;
+            if (typeof saved.showVectors === `boolean`) APP_STATE.showVectors = saved.showVectors;
+            if (Array.isArray(saved.exploredMechs)) APP_STATE.exploredMechs = saved.exploredMechs;
+            if (saved.quizAnswers && typeof saved.quizAnswers === `object`) APP_STATE.quizAnswers = saved.quizAnswers;
+          }
+        } catch (err) {
+          // Ignore load errors
+        }
+      }
+
+      init3DScene();
+      renderMechanismUI();
+      renderGridInput();
+      renderQuiz();
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      initApp();
+    });
+  </script>
+</body>
+</html>

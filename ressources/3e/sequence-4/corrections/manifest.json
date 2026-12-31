@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "kdf": {
+    "salt": "/qVj7HTcs/CLz+0E+kZQog==",
+    "iterations": 600000
+  },
+  "documents": [
+    {
+      "file": "corrige-activites.enc",
+      "filename": "corrige-activites.pdf",
+      "title": "Corrigé des six activités — RoboFoot",
+      "pages": "5 pages",
+      "group": "activites",
+      "mime": "application/pdf",
+      "nonce": "VlJINQPe0e+EPA8o"
+    },
+    {
+      "file": "animation-prof.enc",
+      "filename": "animation-prof.html",
+      "title": "Animation 3D — version professeur",
+      "pages": "Animation interactive",
+      "group": "activites",
+      "mime": "text/html",
+      "nonce": "4wmgnmgXiWOUPZHH"
+    }
+  ],
+  "verification": {
+    "nonce": "eghwcjiq4bIjOkna",
+    "ciphertext": "1zjh8N7qNgdIPC6cZRm+8gE2RdohINNzo5OHbZYXDOpJtCAr"
+  }
+}
